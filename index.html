@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>철골렘 파이터</title>
-<meta name="claude:search" content="철골렘 피하기의 친구들과 새 친구 100명이 나오는 픽셀 격투 게임. 캐릭터 115명, 저마다 기술 12가지와 초초초필살기. 기를 모아 터트리면 빨갛게 변하고 빨라진다. 외계인 중간보스 5단계를 지나 끝판왕 쫓아오는 괴물과 싸우는 1대1, 3대3, 2대2 스테이지, 한 기기 또는 방을 만들어 각자 기기로 하는 가족 대결. 움직이는 배경 26가지. 폰 터치, 키보드, 게임패드. 2D fighting game, co-op, versus.">
+<meta name="claude:search" content="철골렘 피하기의 친구들과 새 친구 100명이 나오는 픽셀 격투 게임. 캐릭터 115명, 저마다 기술 12가지와 초초초필살기. 기를 모아 터트리면 빨갛게 변하고 빨라진다. 외계인 중간보스 5단계를 지나 끝판왕 쫓아오는 괴물과 싸우는 1대1, 3대3, 2대2 스테이지. 방 번호로 만나 각자 기기로 가족과 한편이 되어 2대2로 스테이지를 깨거나 겨룬다. 움직이는 배경 26가지. 폰 터치, 키보드, 게임패드. 2D fighting game, co-op, versus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -14,8 +14,7 @@
 <meta property="og:title" content="철골렘 파이터">
 <meta property="og:description" content="철골렘 피하기 친구들의 격투 게임">
 <meta property="og:image" content="https://wonduk2000.github.io/iron-golem-fighter/icon-512.png">
-<style>@media(max-height:480px){#lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#lv .b{padding:4px 2px;font-size:15px;min-width:0;line-height:1.15}}
-@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+<style>@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 #appDlg ol{margin:0;padding-left:24px;display:grid;gap:8px}#appDlg svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
@@ -95,6 +94,8 @@ h1,h2{font-family:"Black Han Sans","Jua",sans-serif;font-weight:400;margin:0;lin
 .mv i.u{background:#8a0f0f;color:#ffd23f}
 .grid2{display:grid;gap:9px}#roomCode{font:400 64px/1 "Black Han Sans",sans-serif;letter-spacing:.12em;text-align:center;background:var(--yel);border:3px solid var(--ink);border-radius:12px;padding:10px 0 6px;font-variant-numeric:tabular-nums}
 #codeIn{font:24px "Jua",sans-serif;width:100%;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;text-align:center;min-height:48px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+.menu .wide{grid-column:1/-1}
+@media(max-height:480px){#lv{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}#lv .b{padding:4px 1px;font-size:14px;min-width:0;line-height:1.15}}
 .fb{display:grid;gap:3px}.duo2{gap:5px}.duo2 .hp{height:15px}.duo2 .pw{height:9px}.duo2 .nm{font-size:13px}.duo2 .nm canvas{width:24px;height:22px}.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pw.bur i{background:#ff3b2c;animation:fl .2s linear infinite alternate}
 body.stack #pz{top:calc(var(--st) + 112px)}
@@ -143,13 +144,12 @@ body:not(.touch) #pad{display:none}
  <section id="title">
   <h1>철골렘 파이터</h1>
   <div class="menu">
+   <button class="b yel big wide" data-go="room" id="goRoom">가족과 함께 2대2<small>각자 폰으로 한편이 되어 끝판왕까지, 3명씩 골라요</small></button>
    <button class="b red big" data-go="solo">1대1 스테이지<small>외계인을 지나 끝판왕까지</small></button>
    <button class="b blue big" data-go="team">3대3 스테이지<small>친구 셋이 이어서 싸워요</small></button>
-   <button class="b yel big" data-go="co">2대2 스테이지<small>둘이 한편으로 동시에</small></button>
-   <button class="b yel big" data-go="duo">둘이서 대결<small>한 기기로 가족과 겨뤄요</small></button>
-   <button class="b blue big" data-go="room" id="goRoom">방 만들기<small>각자 기기로 가족과 만나요</small></button>
-   <button class="b big" data-go="train">연습하기<small>기술을 마음껏 써 봐요</small></button>
-   <div class="seg" id="lv"><button class="b" data-l="0">쉬움</button><button class="b" data-l="1">보통</button><button class="b" data-l="2">어려움</button><button class="b" id="snd">소리 켜짐</button><button class="b" id="how">조작법</button></div>
+   <button class="b blue big" data-go="co">혼자서 2대2<small>컴퓨터 친구와 한편으로</small></button>
+   <button class="b red big" data-go="duo" id="goDuo">가족과 대결<small>각자 폰으로 겨뤄요</small></button>
+   <div class="seg" id="lv"><button class="b" data-l="0">쉬움</button><button class="b" data-l="1">보통</button><button class="b" data-l="2">어려움</button><button class="b" id="snd">소리 켜짐</button><button class="b" id="how">조작법</button><button class="b" data-go="train">연습하기</button></div>
   </div>
  </section>
 
@@ -159,12 +159,11 @@ body:not(.touch) #pad{display:none}
  </div></section>
 
  <section id="room" class="sheet" hidden><div class="in" style="max-width:480px">
-  <div class="top"><h2 style="color:#fff;font-size:28px;text-shadow:0 3px 0 var(--ink)">가족과 방에서 만나기</h2><button class="b" id="roomBack">뒤로</button></div>
+  <div class="top"><h2 style="color:#fff;font-size:28px;text-shadow:0 3px 0 var(--ink)" id="roomT">가족과 함께 2대2</h2><button class="b" id="roomBack">뒤로</button></div>
   <div style="background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px">
    <div id="roomCode" hidden></div><p id="roomMsg" role="status" style="margin:0;font-size:18px"></p><div id="roomBtn" class="grid2"></div>
    <div id="roomTop" style="display:grid;gap:12px"><button class="b red" id="mkRoom">방 만들기</button><div style="display:flex;gap:8px"><input id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="방 번호 네 자리" placeholder="방 번호"><button class="b yel" id="inRoom" style="flex:none">들어가기</button></div></div>
   </div></div></section>
- <div class="dlg" id="opt" hidden><div><h2 id="optT"></h2><p id="optP"></p><div id="optBtn" class="grid2"></div><button class="b" id="optX">뒤로</button></div></div>
 
  <div class="dlg" id="pause" hidden><div><h2>잠깐 멈춤</h2><div id="pmv"></div><div class="row"><button class="b yel" id="resume">계속하기</button><button class="b" id="quit">처음으로</button></div></div></div>
  <div class="dlg" id="result" hidden><div><h2 id="rT"></h2><p id="rP"></p><div class="row"><button class="b yel" id="rGo"></button><button class="b" id="rHome">처음으로</button></div></div></div>
@@ -181,8 +180,8 @@ body:not(.touch) #pad{display:none}
   <tr><td>초필살기</td><td>게이지가 가득 차면 아래에서 앞으로 두 번 굴리고 주먹이나 발차기</td></tr>
   <tr><td>쉬운 버튼</td><td>필살기, 초필살기 버튼은 스틱을 안 돌려도 하나씩 나가요</td></tr>
   <tr><td>구르기</td><td>구르는 동안은 공격에 안 맞아요</td></tr>
-  <tr><td>키보드 1P</td><td>WASD 이동, F 주먹, G 발차기, H 필살기, R 초필살기, T 구르기, Y 기</td></tr>
-  <tr><td>키보드 2P</td><td>방향키 이동, J 주먹, K 발차기, L 필살기, I 초필살기, O 구르기, U 기</td></tr>
+  <tr><td>키보드</td><td>WASD 이동, F 주먹, G 발차기, H 필살기, R 초필살기, T 구르기, Y 기</td></tr>
+  <tr><td>키보드 (방향키)</td><td>방향키 이동, J 주먹, K 발차기, L 필살기, I 초필살기, O 구르기, U 기</td></tr>
  </table><button class="b yel" id="helpX">알겠어요</button></div></div>
 </div>
 <script>
@@ -652,7 +651,7 @@ function drawBG(i){if(!BGc||BGc.i!==i||BGc.w!==W||BGc.h!==H||BGc.aw!==AW)bake(i)
  G.crowd.forEach((c,k)=>{const m=build(c,0).mini,x=46+k*(AW-90)/G.crowd.length-cam,j=G.cheer>0?Math.abs(Math.sin(time*.22+k*1.7))*8:Math.abs(Math.sin(time*.06+k*2))*2;if(x>-30&&x<W+30){ctx.globalAlpha=.25;R(x+4,FY-10,16,2,INK);ctx.globalAlpha=1;ctx.drawImage(m,Math.round(x),Math.round(FY-8-m.height-j))}});
  for(let k=0;k<12;k++){const v=.2+(k%5)*.09,up=s.p==='lava',x=wrap(k*83+time*v,W+20)-10,y0=(k*47+time*v*1.2)%(FY+10),y=up?FY-y0:y0;R(x,y,2,2,s.fx[k%s.fx.length])}}
 // ---------- sound (all synthesised here) ----------
-const SET=Object.assign({snd:true,lv:0,golem:false},LS.get('ironFightSet',{}));const saveSet=()=>LS.set('ironFightSet',SET);
+const SET=Object.assign({snd:true,lv:0,golem:false},LS.get('ironFightSet',{}));if(![0,1,2].includes(SET.lv))SET.lv=0;const saveSet=()=>LS.set('ironFightSet',SET);
 let ac=null,noiseB=null;
 const actx=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!noiseB){noiseB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}return ac};
 function tone(f,d=.12,type='square',v=.1,to=0,at=0){if(!SET.snd||!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -978,7 +977,7 @@ let order0=Math.floor(Math.random()*26);
 const nextStage=()=>{do order0=(order0+7)%26;while(MIDST.includes(order0)||order0===LAST);return order0};
 // a "?" pick turns into a new friend every time a stage begins
 function beginMatch(me,o){actx();const me0=me,got=new Set(me.flat());me=me.map(l=>l.map(id=>{if(id!=='rnd')return id;const L=CH.filter(c=>!c.hv&&!c.golem&&!got.has(c.id)&&c.id!==o.was),r=L[Math.floor(Math.random()*L.length)].id;got.add(r);return r}));const need=o.need||1,co=o.mode==='co',lad=o.lad,n=o.n,kind=lad?lad[n]:'',mid=lad?[...lad].slice(0,n).filter(k=>k==='m').length:0,boss=kind==='m'||kind==='F',bossId=kind==='F'?'monster':ALIEN[mid];
- M={mode:o.mode,opt:o,me:me0,n:lad?n:null,lad,kind,need,boss,bossId,midNo:mid,midNo2:mid+(kind==='m'?1:0),team:!co&&need>1,lv:SET.lv,i:[0,0],wins:[0,0],round:1,two:!NET.on&&(o.mode==='duo'||(co&&!o.cpu2)),net:NET.on};
+ M={mode:o.mode,opt:o,me:me0,n:lad?n:null,lad,kind,need,boss,bossId,midNo:mid,midNo2:mid+(kind==='m'?1:0),team:!co&&need>1,lv:SET.lv,i:[0,0],wins:[0,0],round:1,two:false,net:NET.on};
  if(kind==='m'){o.wooN=o.wooN||0;M.woo=Math.random()<.4||(mid===3&&!o.wooN);if(M.woo)o.wooN++}
  if(co){let k=n*need*2;const pick=()=>o.order[k++%o.order.length],foe2=[[],[]];if(!boss)for(const l of foe2)while(l.length<need)l.push(pick());if(kind==='g')foe2[0][need-1]='golem';
   M.slots=[...me.map((ids,j)=>({side:0,k:j,ids,i:0,ctl:j,cpu:j===1&&!!o.cpu2})),...(boss?[{side:1,k:0,ids:[bossId],i:0,ctl:2,cpu:1}]:foe2.map((ids,j)=>({side:1,k:j,ids,i:0,ctl:2+j,cpu:1})))];M.teams=[me.flat(),boss?[bossId]:foe2.flat()]}
@@ -986,7 +985,7 @@ function beginMatch(me,o){actx();const me0=me,got=new Set(me.flat());me=me.map(l
  else M.teams=[me[0],me[1]||[me[0][0]==='cheolgol'?'ribbon':'cheolgol']];
  G.stage=kind==='F'?LAST:kind==='m'?MIDST[mid]:nextStage();G.f=[];G.on=true;G.cheer=0;setArena();if(NET.on&&NET.host){NET.mid++;NET.res=null;$('result').hidden=true}show('fight');newRound();mission();music.start(boss)}
 // giants need a wider field and a camera further away
-let UZ=1;function setArena(){AW=M.boss?1060:M.mode==='co'?800:620;UZ=M.boss?1.75:M.mode==='co'?1.15:1;BGc=null}
+let UZ=1;function setArena(){AW=M.boss?1060:M.mode==='co'?500:620;UZ=M.boss?1.75:M.mode==='co'?1.3:1;BGc=null}
 // ---------- HUD ----------
 const portrait=(c,v,w=30,h=28)=>{const[cv2,x]=mk(56,52);x.imageSmoothingEnabled=false;const k=ctx;if(c.golem){ctx=x;drawGolem(25,146,1,{fa:0,na:0});ctx=k}else if(c.hv){ctx=x;ctx.save();const[hx,hy,z]=c.hd;ctx.translate(26,28);ctx.scale(z*.9,z*.9);ctx.translate(-hx,-hy);if(c.al)drawAlien(c,0,0,1,{a:0});else MS[c.id](0,0,0,0);ctx.restore();ctx=k}else{const s=build(c,v),hd=s.head.n;x.drawImage(hd,Math.round(28-s.cx),52-s.chin+(s.chin>46?s.chin-50:-3))}return cv2};
 let HU=[];
@@ -1002,12 +1001,14 @@ function hud(){for(const u of HU){const f=u.f,b=u.hp;if(f.big||(f.st!=='hit'&&f.
  for(const s of[0,1]){const P=PADS[s];if(!P)continue;const f=G.f.find(q=>q.ctl===CT[s]);if(!f)continue;P.x.classList.toggle('rdy',f.pw>=100);const tx=f.burst?(P.sm?'초초초!':'초초초 필살기'):P.sm?'초필':'초필살기';if(P.x.textContent!==tx)P.x.textContent=tx;const g=f.burst?'기 폭발 중':f.pw>=100?(P.sm?'폭발!':'기 폭발!'):P.sm?'기':'기 모으기';if(P.g.textContent!==g)P.g.textContent=g;P.g.classList.toggle('rdy',f.pw>=100&&!f.burst)}
  const t=M.mode==='train'?'연습':String(Math.max(0,Math.ceil(G.tm/60)));if($('tm').textContent!==t){$('tm').textContent=t;$('tm').style.fontSize=M.mode==='train'?'22px':t.length>2?'26px':''}}
 // ---------- frame ----------
-function camera(snapTo){const hs=NET.on?[myF()].filter(Boolean):G.f.filter(f=>!f.cpu&&!f.extra);if(!hs.length)return;const al=hs.map(h=>foe(h)).filter(Boolean),xs=[...hs,...al].map(f=>f.x);let mid=(Math.min(...xs)+Math.max(...xs))/2;
- if(M.boss||M.mode==='co'||NET.on){const lo=Math.min(...hs.map(h=>h.x)),hi=Math.max(...hs.map(h=>h.x)),pad=42*UZ;mid=Math.max(hi+pad-W/2,Math.min(lo-pad+W/2,mid))}
+function camera(snapTo){const co=M.mode==='co',up=f=>!f.extra&&(f.hp>0||slotLeft(f)>0);let hs=co?G.f.filter(f=>!f.side&&up(f)):NET.on?[myF()].filter(Boolean):G.f.filter(f=>!f.cpu&&!f.extra);if(!hs.length)hs=G.f.filter(f=>!f.side);if(!hs.length)return;
+ // two against two: everybody stays in the picture
+ const al=co&&!M.boss?G.f.filter(f=>f.side&&up(f)):hs.map(h=>foe(h)).filter(Boolean),xs=[...hs,...al].map(f=>f.x);let mid=(Math.min(...xs)+Math.max(...xs))/2;
+ if(M.boss||co||NET.on){const lo=Math.min(...hs.map(h=>h.x)),hi=Math.max(...hs.map(h=>h.x)),pad=Math.min(42*UZ,W*.2);mid=Math.max(hi+pad-W/2,Math.min(lo-pad+W/2,mid))}
  const tx=Math.max(0,Math.min(AW-W,mid-W/2));cam+=(tx-cam)*(snapTo?1:.14);
- // two players on one screen stay on that screen
- if(!NET.on&&M.mode!=='co'&&!M.boss)for(const f of G.f){const lo=Math.max(f.w+4,mid-W/2+f.w+3),hi=Math.min(AW-f.w-4,mid+W/2-f.w-3);if(f.x<lo)f.x=lo;if(f.x>hi)f.x=hi}
- else if(!NET.on&&hs.length>1){const m=(hs[0].x+hs[1].x)/2,r=Math.min(W/2-26);for(const f of hs)f.x=Math.max(m-r,Math.min(m+r,f.x))}}
+ if(!NET.on&&!co&&!M.boss)for(const f of G.f){const lo=Math.max(f.w+4,mid-W/2+f.w+3),hi=Math.min(AW-f.w-4,mid+W/2-f.w-3);if(f.x<lo)f.x=lo;if(f.x>hi)f.x=hi}
+ // the two on one side never walk off each other's screen, also when one phone shows less than the other
+ else if(co&&!M.guest&&hs.length>1){const g=NET.o&&NET.o.presence?+NET.o.presence.vw:0,r=(g>=300&&g<2000?Math.min(W,g):W)-80,[a,b]=hs,d=b.x-a.x;if(Math.abs(d)>r){const x=(Math.abs(d)-r)*Math.sign(d);if(b.cpu)b.x-=x;else{a.x+=x/2;b.x-=x/2}}}}
 const runStep=f=>{const o=foe(f);if(!o)return;if(f.big)stepBig(f,o);else step(f,o)};
 function tick(){time++;pads();if(NET.on&&!NET.host){netGuest();return}if(NET.on)netRecv();if(!G.on||paused||(NET.on&&NET.hold)){if(NET.on)netSend();return}
  if(G.ann&&++G.ann.t>G.ann.l)G.ann=null;if(G.shake>0)G.shake*=.86;if(G.flash>0)G.flash--;if(G.cheer>0)G.cheer--;
@@ -1050,18 +1051,14 @@ function drawTitle(){const wide=W>H,cx=wide?W*.25:W/2;R(0,0,W,H,'#e5483b');ctx.f
  const L=[['kkotbi',-1,2],['seola',1,2],['boran',-1,1],['pagoeng',1,1],['ribbon',-1,0],['hattu',1,0]];L.forEach(([id,s,k],j)=>{if(k===2&&wide&&W<420)return;const x=cx+s*[27,68,104][k],y=by+22-k*5,q=[...[PO.p1,PO.idle,PO.win][k]],b=Math.sin(time*.1+j)*1.3;if(k===0){q[5]=30;q[7]=10}q[0]+=b;q[6]+=b;q[8]+=b;drawFriend(byId(id),0,q,x,y,s,{face:k===2?'smile':'shout',sc:[1,.95,.85][k]})})}
 // ---------- screens ----------
 function show(s){$('title').hidden=s!=='title';$('select').hidden=s!=='select';$('room').hidden=s!=='room';const f=s==='fight';$('hud').hidden=$('pz').hidden=!f;$('pad').hidden=!f;document.body.classList.toggle('fight',f);document.body.classList.toggle('two',!!(f&&M.two));if(f)layPads();resize()}
-function home(){music.stop();if(NET.on)roomLeave();$('opt').hidden=true;G.on=false;$('miss').hidden=true;paused=false;M=null;for(const d of['pause','result','help'])$(d).hidden=true;clearCtl();show('title')}
-function resize(){const r=$('view').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);const bs=G.on&&M,bh=bs?(M.boss?480:M.mode==='co'?262:230):230,mw=bs?(M.boss?380:M.mode==='co'?330:280):280;H=bh;W=Math.round(H*w/h);if(W<mw){W=mw;H=Math.round(W*h/w)}if(W>AW){W=AW;H=Math.round(W*h/w)}SC=Math.max(1,Math.min(bs&&M.boss?2:4,Math.round(w*Math.min(2,devicePixelRatio||1)/W)));cv.width=W*SC;cv.height=H*SC;FY=Math.round(H-36-Math.max(0,H-260)*.24);BGc=null}
+function home(){music.stop();if(NET.on)roomLeave();G.on=false;$('miss').hidden=true;paused=false;M=null;for(const d of['pause','result','help'])$(d).hidden=true;clearCtl();show('title')}
+function resize(){const r=$('view').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);const bs=G.on&&M,bh=bs?(M.boss?480:M.mode==='co'?262:230):230,mw=bs?(M.boss?380:M.mode==='co'?470:280):280;H=bh;W=Math.round(H*w/h);if(W<mw){W=mw;H=Math.round(W*h/w)}if(W>AW){W=AW;H=Math.round(W*h/w)}SC=Math.max(1,Math.min(bs&&M.boss?2:4,Math.round(w*Math.min(2,devicePixelRatio||1)/W)));cv.width=W*SC;cv.height=H*SC;FY=Math.round(H-36-Math.max(0,H-260)*.24);BGc=null}
 addEventListener('resize',resize);
 let sel=null;
 const lvBtns=()=>{document.querySelectorAll('#lv [data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===SET.lv));$('snd').textContent=SET.snd?'소리 켜짐':'소리 꺼짐'};
-$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;actx();if(b.id==='snd'){SET.snd=!SET.snd;if(!SET.snd)music.stop()}else SET.lv=+b.dataset.l;saveSet();lvBtns();SFX.ui()};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{actx();SFX.ui();const g=b.dataset.go;if(g==='room'){show('room');$('roomTop').hidden=false;$('roomCode').hidden=true;rs('방을 만들거나, 가족이 알려 준 숫자로 들어가요.');return}if(g==='co'||g==='duo')return optOpen(g);pick({mode:g,need:g==='team'?3:1})});
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;actx();if(b.id==='snd'){SET.snd=!SET.snd;if(!SET.snd)music.stop()}else if(b.dataset.l)SET.lv=+b.dataset.l;else return;saveSet();lvBtns();SFX.ui()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{actx();SFX.ui();const g=b.dataset.go;if(g==='room'||g==='duo')return roomShow(g==='room'?'co':'duo');pick(g==='co'?{mode:g,need:3,cpu2:1}:{mode:g,need:g==='team'?3:1})});
 const pick=o=>{sel={picks:[[],[]],who:0,cur:'ribbon',page:0,...o};show('select');grid()};
-// how many friends each, and who the second player is
-function optOpen(g){const e=$('optBtn');e.textContent='';$('optT').textContent=g==='co'?'2대2 스테이지':'둘이서 대결';$('optP').textContent=g==='co'?'둘이 한편으로 동시에 싸워서 끝판왕까지 깨요.':'한 기기에서 둘이 겨뤄요.';const L=g==='co'?[['컴퓨터 친구와, 한 명씩',{need:1,cpu2:1},'yel'],['컴퓨터 친구와, 세 명씩 (6명 고르기)',{need:3,cpu2:1},'yel'],['가족과 한 기기로, 한 명씩',{need:1},'red'],['가족과 한 기기로, 세 명씩 (6명 고르기)',{need:3},'red'],['가족과 각자 기기로',{room:1},'blue']]:[['1대1 대결',{need:1},'red'],['3대3 대결 (6명 고르기)',{need:3},'red'],['각자 기기로 대결',{room:1},'blue']];
- for(const[n,o,c]of L){const b=document.createElement('button');b.className='b '+c;b.textContent=n;b.onclick=()=>{SFX.ui();$('opt').hidden=true;if(o.room)$('goRoom').click();else pick({mode:g,...o})};e.append(b)}$('opt').hidden=false}
-$('optX').onclick=()=>{SFX.ui();$('opt').hidden=true};
 $('how').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('back').onclick=()=>{SFX.ui();const p=sel.picks[sel.who];if(p.length){p.pop();grid()}else if(sel.who){sel.who=0;sel.picks[0].pop();grid()}else if(sel.net)home();else show('title')};
 const NS='http://www.w3.org/2000/svg',ANG={6:0,3:45,2:90,1:135,4:180};
 const arrows=mot=>{const w=document.createElement('span');w.className='mot';const nm={6:'앞',3:'앞아래',2:'아래',1:'뒤아래',4:'뒤'};w.setAttribute('role','img');w.setAttribute('aria-label',[...mot].map(d=>nm[d]).join(', '));for(const d of mot){const v=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');v.setAttribute('viewBox','0 0 16 16');p.setAttribute('d','M1 5.5h6V1.5L15 8l-8 6.5v-4H1z');p.setAttribute('transform',`rotate(${ANG[d]} 8 8)`);v.append(p);w.append(v)}return w};
@@ -1118,7 +1115,7 @@ function netRecv(){const p=NET.o&&NET.o.presence;NET.lag=0;if(!p)return;NET.hold
 // buttons on the guest's device: stick motions are read there, so a slow line cannot spoil them
 function netPress(b){const f=myF();let k=b;if(f&&(b==='p'||b==='k')){const m=cmd(f,b),i=m?f.c.list.findIndex(e=>e.m===m):-1;if(i>=0){k='w'+i;CT[0].h.length=0}}NET.pq.push([++NET.pid,k]);NET.pq=NET.pq.slice(-8)}
 const EV={st:(x,y,r,c)=>star(x,y,r,c),sp:(x,y,c,n,p)=>spark(x,y,c,Math.min(30,n),p),sy:(s,x,y,c,z)=>say(String(s).slice(0,40),x,y,c,z),du:(x,n)=>dust(x,Math.min(14,n)),ri:(x,y,c,r,l,d)=>ring(x,y,c,r,l,d),pi:(d,x,y,l,r)=>PIC[d]&&pic(d,x,y,l,r),tr:(i,c,l)=>G.f[i]&&trail(G.f[i],c,l),an:(s,l,b)=>announce(String(s).slice(0,40),l,String(b).slice(0,60)),sn:(n,b)=>Object.hasOwn(SFX,n)&&SFX[n](b)};
-function netGuest(){const c=CT[0],b=c.l|c.r<<1|c.u<<2|c.d<<3|(c.g?16:0);if(NET.r&&time%2===0)NET.r.presence({i:[b,NET.pq],pz:paused?1:null}).catch(()=>{});NET.lag++;readDir(c);
+function netGuest(){const c=CT[0],b=c.l|c.r<<1|c.u<<2|c.d<<3|(c.g?16:0);if(NET.r&&time%2===0)NET.r.presence({i:[b,NET.pq],vw:W,pz:paused?1:null}).catch(()=>{});NET.lag++;readDir(c);
  const p=NET.o&&NET.o.presence;if(!p)return;if(p.h&&p.h.id!==NET.gmid&&p.s)netBegin(p.h);if(!G.on||!M||!M.guest)return;
  if(p.s&&p.s.t!==NET.seen&&p.h){NET.seen=p.s.t;NET.lag=0;netApply(p.s,p.h)}
  for(const e of Array.isArray(p.e)?p.e:[])if(e[0]>NET.n){NET.n=e[0];const f=EV[e[1]];if(f)try{f(...e.slice(2))}catch(_){}}
@@ -1137,21 +1134,23 @@ function netApply(s,h){const sl=Array.isArray(h.sl)?h.sl.map(a=>({side:a[0],ids:
  G.shots=s.s.filter(p=>has(p[4])).map(p=>({x:p[0]+p[2],y:p[1],vx:p[2],r:p[3],d:p[4],c:p[5]||undefined,t:p[6],word:String(p[7]),ch:CH[p[7]]||CH[0]}));G.pil=s.p.filter(p=>p[2]==='flower'||has(p[2])).map(p=>({x:p[0],t:p[1],d:p[2]}));G.beams=s.b.map(b=>({own:own(b[0]),t:b[1],l:b[2],c:b[3],z:b[4]}));G.drops=s.d.filter(p=>has(p[3])).map(p=>({x:p[0],t:p[1],w:p[2]||1,d:p[3]}));G.met=s.m.filter(m=>has(m[6])).map(m=>({own:own(m[0]),x:m[1],y:m[2],r:m[3],t:m[4],u:m[5],d:m[6],c:m[7]}));
  G.ally=s.a?{x:s.a[0],y:s.a[1],t:s.a[2],face:s.a[3]}:null;const g=s.g;G.ph=PH[g[0]]||'fight';G.tm=g[1];G.cut=g[2]&&F[g[2][0]]?{f:F[g[2][0]],t:g[2][1],n:String(g[2][2]),u:g[2][3]}:null;G.shake=g[3];if(g[4])G.cheer=30;G.flash=g[5];NET.hold=g[6];if(fresh)hudInit();if(NET.first){NET.first=0;camera(1)}}
 // ---------- making and joining a room ----------
+let roomGo='co';
+function roomShow(g){roomGo=g;$('roomT').textContent=g==='co'?'가족과 함께 2대2':'가족과 대결';show('room');$('roomTop').hidden=false;$('roomCode').hidden=true;rs(g==='co'?'둘이 한편이 되어 끝판왕까지 가요. 한 사람은 방을 만들고, 한 사람은 그 숫자를 적고 들어가요.':'한 사람은 방을 만들고, 한 사람은 그 숫자를 적고 들어가요.')}
 const rs=(t,...btn)=>{$('roomMsg').textContent=t;$('roomBtn').textContent='';for(const[n,f,c]of btn){const b=document.createElement('button');b.className='b '+(c||'');b.textContent=n;b.onclick=()=>{SFX.ui();f()};$('roomBtn').append(b)}};
-const NOROOM='여기서는 방을 만들 수 없어요. 클로드에 로그인하고, 이 게임에 초대받은 사람끼리만 방에서 만날 수 있어요. 한 기기로 하는 둘이서 대결과 2대2는 그대로 할 수 있어요.';
-async function roomNS(){if(NET.ns)return NET.ns;rs('연결하는 중...');let ns=null;try{ns=window.claude&&claude.use?await Promise.race([claude.use('room'),new Promise(r=>setTimeout(r,15000,null))]):null}catch(e){}return NET.ns=ns}
-async function roomOpen(host,code){const ns=await roomNS();if(!ns)return rs(NOROOM);$('roomTop').hidden=true;rs('방에 들어가는 중...');let r;try{r=await ns.join('golem-'+code)}catch(e){$('roomTop').hidden=false;return rs(e&&(e.code==='not_granted'||e.code==='not_permitted')?NOROOM:'지금은 방에 들어갈 수 없어요. 조금 뒤에 다시 해 봐요.')}
+const NOROOM='여기서는 방을 만들 수 없어요. 클로드에 로그인하고, 이 게임에 초대받은 사람끼리만 방에서 만날 수 있어요.',NONET='방에 연결하지 못했어요. 인터넷을 확인하고 다시 해 봐요.';
+async function roomNS(){if(NET.ns)return NET.ns;rs('연결하는 중...');let ns=null;try{ns=window.claude&&claude.use?await Promise.race([claude.use('room'),new Promise(r=>setTimeout(r,15000,null))]):window.golemRelay?await golemRelay():null}catch(e){}return NET.ns=ns}
+async function roomOpen(host,code){const ns=await roomNS();if(!ns)return rs(window.golemRelay?NONET:NOROOM);$('roomTop').hidden=true;rs('방에 들어가는 중...');let r;try{r=await ns.join('golem-'+code)}catch(e){$('roomTop').hidden=false;return rs(e&&(e.code==='not_granted'||e.code==='not_permitted')?NOROOM:'지금은 방에 들어갈 수 없어요. 조금 뒤에 다시 해 봐요.')}
  Object.assign(NET,{on:1,host:host?1:0,r,code,o:null,oid:'',ev:[],n:0,seen:0,pid:0,pq:[],ppid:0,mid:0,gmid:0,res:null,resId:0,cfg:null,cid:0,hold:0,lag:0,pick:null});r.presence({role:host?'host':'guest'}).catch(()=>{});
  NET.off=[r.onPeers(roomPeers,()=>{if(NET.on)lost('방 연결이 끊어졌어요.')})];if(host)hostWait();else{rs('방장을 찾는 중...');setTimeout(()=>{if(NET.r===r&&!NET.o){roomLeave();$('roomTop').hidden=false;rs(`${code}번 방을 찾지 못했어요. 숫자를 다시 확인해 봐요.`)}},7000)}}
-function hostWait(){$('roomCode').textContent=NET.code;$('roomCode').hidden=false;rs('가족에게 이 숫자를 알려 주세요. 상대가 들어오면 바로 시작할 수 있어요.')}
+function hostWait(){$('roomCode').textContent=NET.code;$('roomCode').hidden=false;rs(`가족에게 이 숫자를 알려 주세요. 가족 폰에서도 이 게임을 열고 "${$('roomT').textContent}"를 누른 뒤 숫자를 적으면 만나요.`)}
 function roomPeers(ch){const want=NET.host?'guest':'host',L=ch.peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.role===want);
  if(NET.oid){const p=L.find(q=>q.peer===NET.oid);if(!p){if(ch.left.some(q=>q.peer===NET.oid))lost('친구가 방에서 나갔어요.');return}NET.o=p}
- else if(L.length){NET.o=L[0];NET.oid=L[0].peer;SFX.win();if(NET.host)hostMenu();else rs('들어왔어요! 방장이 게임을 고르고 있어요.')}
+ else if(L.length){NET.o=L[0];NET.oid=L[0].peer;SFX.win();if(NET.host)roomGo==='co'?netCfg('co',3):hostMenu();else rs('들어왔어요! 잠깐만 기다려요.')}
  const p=NET.o&&NET.o.presence;if(!p)return;
  if(NET.host){if(p.pick&&NET.cfg&&p.pick.id===NET.cfg.id&&Array.isArray(p.pick.ids)){NET.opick=p.pick.ids.map(String).filter(i=>{const c=byId(i);return i==='rnd'||(c&&!c.hv)}).slice(0,NET.cfg.need);tryStart()}}
  else{const me=ch.peers.find(q=>q.sameTab);if(p.g&&me&&p.g!==me.peer){roomLeave();$('roomTop').hidden=false;rs('이 방은 벌써 두 사람이 다 찼어요.');return}
   if(p.cfg&&p.cfg.id!==NET.cid){NET.cid=p.cfg.id;NET.cfg=p.cfg;netSelect()}}}
-const hostMenu=()=>{$('roomCode').hidden=true;$('roomBtn').className='grid2';rs('친구가 들어왔어요! 무엇을 할까요?',['1대1 대결',()=>netCfg('duo',1),'red'],['3대3 대결 (6명 고르기)',()=>netCfg('duo',3),'red'],['같이 2대2 스테이지',()=>netCfg('co',1),'yel'],['같이 3대3 스테이지 (6명 고르기)',()=>netCfg('co',3),'yel'])};
+const hostMenu=()=>{$('roomCode').hidden=true;$('roomBtn').className='grid2';rs('친구가 들어왔어요! 어떻게 겨룰까요?',['1대1 대결',()=>netCfg('duo',1),'red'],['3대3 대결 (6명 고르기)',()=>netCfg('duo',3),'red'])};
 function netCfg(mode,need){NET.cfg={id:(NET.cfg?NET.cfg.id:0)+1,mode,need};NET.opick=null;NET.pick=null;NET.r.presence({cfg:NET.cfg,g:NET.oid}).catch(()=>{});netSelect()}
 function netSelect(){NET.pick=null;sel={mode:NET.cfg.mode,need:NET.cfg.need===3?3:1,net:1,picks:[[],[]],who:0,cur:NET.host?'ribbon':'hattu',page:0};show('select');grid()}
 function netPicked(ids){NET.pick=ids;show('room');$('roomTop').hidden=$('roomCode').hidden=true;rs('다 골랐어요! 친구가 고르는 중이에요...');if(NET.host)tryStart();else NET.r.presence({pick:{id:NET.cfg.id,ids}}).catch(()=>{})}
@@ -1168,4 +1167,4 @@ requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.load){const all=[...new Set(CH.filter(c=>c.sh==null).map(c=>c.n+(c.list||[]).map(e=>e.m.n+(e.m.words||[]).join('')).join('')).join('')+'싸워라!라운드승리비겼다시간끝연타성공철벽마지막대결등장연습작진짜방치워0123456789KOP기폭발가득초중간보스끝판왕우민이나타났등장외계인스테이지친구짝꿍우리편')].join('');document.fonts.load('20px "Black Han Sans"',all).catch(()=>{})};
 }
 </script>
-<script src="app.js"></script></body></html>
+<script src="relay.js"></script><script src="app.js"></script></body></html>
