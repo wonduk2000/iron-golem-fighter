@@ -6,7 +6,7 @@ const SERVERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mq
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>(b%36).toString(36)).join(''),now=()=>performance.now();
 const lib=()=>window.mqtt?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='mqtt.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('load'))};document.head.append(e)});
 const room=async name=>{
- const id=rid(),topic='golem-fighter/v1/'+name,P=new Map(),heard=[],L=[];let mine={},seq=0,sent=0,allAt=-1e9,timer=0,closed=false,ready,last=new Map(),queued=false;
+ const id=rid(),topic='golem-fighter/v1/'+name,P=new Map(),heard=[],fast=[],L=[];let mine={},seq=0,sent=0,allAt=-1e9,timer=0,closed=false,ready,last=new Map(),queued=false;
  const first=new Promise(r=>ready=r),other=()=>P.values().next().value;
  const peers=()=>[{peer:id,sameTab:true,isMe:true,kind:'viewer',presence:mine},...[...P.values()].map(p=>({peer:p.peer,sameTab:false,isMe:false,kind:'viewer',presence:p.presence}))];
  const fire=()=>{queued=false;if(closed)return;const cur=new Map(peers().map(p=>[p.peer,p])),ch={peers:[...cur.values()],joined:[...cur.values()].filter(p=>!last.has(p.peer)),left:[...last.values()].filter(p=>!cur.has(p.peer)),updated:[...cur.values()]};last=cur;for(const f of[...L])f(ch)};
@@ -22,11 +22,11 @@ const room=async name=>{
  // ---- reading and sending
  const take=(t,from)=>{if(closed||t.length>8000)return;let m;try{m=JSON.parse(t)}catch(e){return}if(!m||typeof m.i!=='string'||m.i===id||m.i.length>16)return;
   if(m.sd&&typeof m.sd==='object'){signal(m);return}if(m.bye){if(P.delete(m.i))soon();return}if(!m.p||typeof m.p!=='object'||!Number.isFinite(m.s))return;if(from>=0)heard[from]=now();
-  const o=P.get(m.i);if(o&&m.s<=o.s)return;if(!o&&P.size>5)return;P.set(m.i,{peer:m.i,s:m.s,at:now(),presence:m.p});soon();if(!o&&P.size===1&&id<m.i)call(m.i)};
+  const o=P.get(m.i);if(o&&m.s<=o.s)return;if(m.a&&from>=0)for(let i=0;i<SERVERS.length;i++)fast[i]=(fast[i]||0)*.8+(i===from?1:0);if(!o&&P.size>5)return;P.set(m.i,{peer:m.i,s:m.s,at:now(),presence:m.p});soon();if(!o&&P.size===1&&id<m.i)call(m.i)};
  const C=SERVERS.map((u,i)=>{const c=mqtt.connect(u,{clientId:'gf'+rid(),clean:true,reconnectPeriod:2000,connectTimeout:7000});c.on('connect',()=>c.subscribe(topic,{qos:0},e=>{if(!e){c.ok=true;ready(true);flush()}}));c.on('close',()=>{c.ok=false});c.on('error',()=>{});c.on('message',(t,b)=>take(b.toString(),i));return c});
- // to the one server where the other phone is heard; once a second to all of them
- const post=(o,all)=>{const s=JSON.stringify(o);let l=C.filter(c=>c.ok);if(!all){const k=C.findIndex((c,i)=>c.ok&&now()-(heard[i]??-1e9)<3000);if(k>=0)l=[C[k]]}for(const c of l)try{c.publish(topic,s,{qos:0})}catch(e){}};
- const flush=()=>{clearTimeout(timer);timer=0;if(closed)return;sent=now();const m={i:id,s:++seq,p:mine};let went=false;if(dc&&dc.readyState==='open')try{if(dc.bufferedAmount<20000)dc.send(JSON.stringify(m));went=direct()}catch(e){}if(sent-allAt>1000){allAt=sent;post(m,true)}else if(!went)post(m)};
+ // to the server that brings the other phone's news first; once a second to all of them
+ const post=(o,all)=>{const s=JSON.stringify(o);let l=C.filter(c=>c.ok);if(!all){let k=-1;C.forEach((c,i)=>{if(c.ok&&now()-(heard[i]??-1e9)<3000&&(k<0||(fast[i]||0)>(fast[k]||0)))k=i});if(k>=0)l=[C[k]]}for(const c of l)try{c.publish(topic,s,{qos:0})}catch(e){}};
+ const flush=()=>{clearTimeout(timer);timer=0;if(closed)return;sent=now();const all=sent-allAt>1000,m={i:id,s:++seq,p:mine};if(all)m.a=1;let went=false;if(dc&&dc.readyState==='open')try{if(dc.bufferedAmount<20000)dc.send(JSON.stringify(m));went=direct()}catch(e){}if(all){allAt=sent;post(m,true)}else if(!went)post(m)};
  const beat=setInterval(()=>{for(const[k,p]of P)if(now()-p.at>12000){P.delete(k);soon()}if(now()-sent>900)flush();const o=other();if(o&&P.size===1&&id<o.peer&&!direct()&&now()-pcAt>8000)call(o.peer)},1000);
  const end=()=>{closed=true;clearInterval(beat);clearTimeout(timer);drop();for(const c of C)try{c.end(true)}catch(e){}};
  if(!await Promise.race([first,new Promise(r=>setTimeout(r,9000,false))])){end();throw{code:'unavailable'}}

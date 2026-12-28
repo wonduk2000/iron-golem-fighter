@@ -654,9 +654,9 @@ function drawBG(i){if(!BGc||BGc.i!==i||BGc.w!==W||BGc.h!==H||BGc.aw!==AW)bake(i)
 const SET=Object.assign({snd:true,lv:0,golem:false},LS.get('ironFightSet',{}));if(![0,1,2].includes(SET.lv))SET.lv=0;const saveSet=()=>LS.set('ironFightSet',SET);
 let ac=null,noiseB=null;
 const actx=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});if(navigator.audioSession)navigator.audioSession.type=SET.snd?'playback':'ambient';if(!noiseB){noiseB=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}return ac};
-function tone(f,d=.12,type='square',v=.1,to=0,at=0){if(!SET.snd||!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-function noise(d=.1,v=.2,fr=1200,at=0){if(!SET.snd||!ac||!noiseB)return;try{const t=ac.currentTime+at,s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=noiseB;f.type='lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}}
-const SFX={hit(b){noise(.09+b*.08,.3+b*.12,900+b*700);tone(190-b*60,.12+b*.08,'square',.1,55)},block(){tone(820,.05,'square',.06,500);noise(.05,.12,3200)},whoosh(){noise(.07,.07,2600)},jump(){tone(280,.1,'triangle',.1,520)},land(){noise(.05,.09,500)},shot(){tone(700,.16,'sawtooth',.06,240)},sup(){[330,440,554,740].forEach((f,i)=>tone(f,.2,'square',.08,0,i*.07));noise(.5,.18,700)},ko(){noise(.4,.4,900);tone(220,.7,'sawtooth',.14,40)},ui(){tone(720,.06,'square',.06,980)},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.16,'square',.08,0,i*.12))},go(){tone(520,.25,'square',.1,1040)},quake(){noise(.4,.35,260);tone(70,.4,'triangle',.25,35)}};for(const k in SFX){const f=SFX[k];SFX[k]=b=>{rec('sn',k,b);f(b)}}
+function tone(f,d=.12,type='square',v=.1,to=0,at=0){if(!SET.snd||!ac||NET.gh)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(d=.1,v=.2,fr=1200,at=0){if(!SET.snd||!ac||!noiseB||NET.gh)return;try{const t=ac.currentTime+at,s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=noiseB;f.type='lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}}
+const SFX={hit(b){noise(.09+b*.08,.3+b*.12,900+b*700);tone(190-b*60,.12+b*.08,'square',.1,55)},block(){tone(820,.05,'square',.06,500);noise(.05,.12,3200)},whoosh(){noise(.07,.07,2600)},jump(){tone(280,.1,'triangle',.1,520)},land(){noise(.05,.09,500)},shot(){tone(700,.16,'sawtooth',.06,240)},sup(){[330,440,554,740].forEach((f,i)=>tone(f,.2,'square',.08,0,i*.07));noise(.5,.18,700)},ko(){noise(.4,.4,900);tone(220,.7,'sawtooth',.14,40)},ui(){tone(720,.06,'square',.06,980)},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.16,'square',.08,0,i*.12))},go(){tone(520,.25,'square',.1,1040)},quake(){noise(.4,.35,260);tone(70,.4,'triangle',.25,35)}};for(const k in SFX){const f=SFX[k];SFX[k]=b=>{if(NET.gh){if(!OWN.has(k))return;NET.gh=0;f(b);NET.gh=1;return}rec('sn',k,b);f(b)}}
 // ---------- music: our own tunes (made by music/band.js), one file each, looped without a seam ----------
 const music=(()=>{const LEN={title:15.7377,fight:25.26315,fight2:24,boss:27.82608,last:22.06897},IN=.12,made={};let k='title',src=null,out=null,on=0,t0=0,at=0,turn=0;
  const get=n=>made[n]=made[n]||fetch('music/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(e=>{delete made[n];throw e});
@@ -671,12 +671,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!G.on)m
 // ---------- controls: each player is one plain object, the fight only ever reads that ----------
 const mkCtl=()=>({l:0,r:0,u:0,d:0,g:0,h:[],q:{}});const CT=[0,1,2,3,4].map(mkCtl);
 // ---------- a room for two devices. The one who made the room runs the fight; the other sends buttons and draws what comes back ----------
-const NET={on:0,host:0,ns:null,r:null,code:'',o:null,oid:'',ev:[],n:0,seen:0,pid:0,pq:[],ppid:0,mid:0,gmid:0,res:null,resId:0,cfg:null,cid:0,hold:0,lag:0,mute:0,snap:null,off:[],pick:null};
-const rec=(k,...a)=>{if(NET.on&&NET.host)NET.ev.push([++NET.n,time,k,...a])};
+const NET={on:0,host:0,ns:null,r:null,code:'',o:null,oid:'',ev:[],n:0,seen:0,pid:0,pq:[],ppid:0,mid:0,gmid:0,res:null,resId:0,cfg:null,cid:0,hold:0,lag:0,mute:0,snap:null,off:[],pick:null,iq:[],pk:0,ak:0,gh:0,fo:1,bad:0,gst:0,H:new Map(),bits:-1,who:0};
+// what the guest's phone already showed for its own fighter is not sent back to it
+const OWN=new Set(['whoosh','jump','land']);
+const rec=(k,...a)=>{if(NET.on&&NET.host&&!(NET.who&&(k==='tr'||(k==='sn'&&OWN.has(a[0])))))NET.ev.push([++NET.n,time,k,...a])};
 const FS=['idle','walk','crouch','jump','roll','atk','thr','held','block','hit','fall','down','up','land','win','ko','sp','su','bs','bdie','chg','bst','intro'],PH=['intro','fight','end','wait'],q1=v=>Math.round(v*10)/10,r0=Math.round;
 const enc=new TextEncoder();
 const mvCode=f=>{const m=f.mv;if(!m)return 0;if(f.st==='atk')return m.id;if(f.big)return m.k;const i=f.c.list.findIndex(e=>e.m===m);return i};
-const press=(c,b)=>{if(NET.on&&!NET.host&&c===CT[0])netPress(b);c.q[b]=9};const clearCtl=()=>CT.forEach(c=>Object.assign(c,mkCtl()));
+const press=(c,b,n=9)=>{if(NET.on&&!NET.host&&c===CT[0]&&!netPress(b))return;c.q[b]=n};const clearCtl=()=>CT.forEach(c=>Object.assign(c,mkCtl()));
 // ---------- match state ----------
 const G={on:false,f:[],shots:[],pil:[],fx:[],beams:[],drops:[],met:[],crowd:[],stage:0,ph:'',pt:0,tm:60,stop:0,slow:0,shake:0,cut:null,cheer:0,ann:null,flash:0};
 let M=null,cam=0,paused=false;
@@ -737,7 +739,7 @@ function castShot(f,m){const n=m.cnt||1;for(let i=0;i<n;i++)addShot(f,{...m,k:0,
 function cut(f){const u=f.mv.k==='ultra'?1:0;G.cut={f,t:u?84:54,n:f.mv.n,u};if(u)[180,240,320,480,640].forEach((q,i)=>tone(q,.5,'sawtooth',.06,q*2,i*.09));f.pw=M.mode==='train'?100:0;SFX.sup();G.cheer=70}
 // ---------- one fighter, one tick ----------
 function act(f,o){const c=f.ctl,q=c.q;if(q.g>0&&f.pw>=100&&!f.burst&&f.y<=0){q.g=0;burst(f);return 1}const dir=(c.r?1:0)-(c.l?1:0),fw=dir*f.face;
- if(q.w>0&&c.want){const m=c.want;q.w=0;c.want=null;if(start(f,m))return 1}
+ if(q.w>0&&c.want){const m=c.want;q.w=0;c.want=null;if(start(f,m))return 1;if(c.wb)q[c.wb]=6}
  if(f.pw>=100&&q.x>0){q.x=0;return start(f,f.c.su)}
  for(const b of['p','k'])if(q[b]>0){const m=cmd(f,b);if(m&&start(f,m)){q[b]=0;return 1}}
  if(q.s>0&&start(f,c.d?f.c.s2:f.c.s1)){q.s=0;return 1}
@@ -761,7 +763,7 @@ function step(f,o){f.t++;f.chain2=f.chain>1;if(f.burst&&--f.burst<=0){f.burst=0;
  case'chg':f.vx=0;gain(f,1.15);if(f.t%7===1)ring(f.x,40,f.c.c,46,14);if(f.t%14===1)tone(180+f.pw*4,.16,'triangle',.08,260+f.pw*5);if(f.pw>=100&&f.t>1){if(!f.full){f.full=1;say('기 가득!',f.x,f.h+16,'#ffd23f',14);SFX.go()}}else f.full=0;if((!c.g||f.pw>=100)&&f.t>8)set(f,'idle');break;
  case'bst':f.vx=0;if(f.t>22)set(f,'idle');break;
  case'jump':if(fight&&f.t>3){let m=null;for(const b of['p','k'])if(q[b]>0&&!m){m=cmd(f,b);if(m&&start(f,m))q[b]=0;else m=null}if(!m&&q.w>0&&c.want){m=c.want;q.w=0;c.want=null;start(f,m)}if(m)break;if(take('p'))atk(f,'ap');else if(take('k'))atk(f,'ak')}break;
- case'atk':{const m=f.mv;f.vx*=m.air?1:.7;if(f.t<=8&&!f.hc&&!f.chain2){const sp=cmd(f,m.id.includes('k')?'k':'p');if(sp&&start(f,sp))break}if(f.t===m.st)SFX.whoosh();
+ case'atk':{const m=f.mv;f.vx*=m.air?1:.7;if(f.t<=8&&!f.hc&&!f.chain2){const sp=cmd(f,m.id.includes('k')?'k':'p');if(sp&&start(f,sp))break;if(q.w>0&&c.want&&start(f,c.want)){q.w=0;c.want=null;break}}if(f.t===m.st)SFX.whoosh();
   if(f.t>=m.st&&f.t<m.st+m.ac&&!f.did){const r=melee(f,o,m,m.r,m.y0,m.y1);if(r){f.did=1;f.hc=r==='hit'?2:1}}
   if(f.hc&&!m.air){if(act(f,o))break;if(f.t>m.st+2){const lo=m.id==='cp';if(q.p>0&&f.chain&&f.chain<3){q.p=0;f.chain++;atk(f,f.chain===2?'p2':'p3');f.vx=f.face*2.6}else if(q.k>0&&(m.id==='p1'||m.id==='p2'||lo)){q.k=0;f.chain=0;atk(f,lo?'ck':m.id==='p1'?'k1':'k2');f.vx=f.face*2.4}}}
   if(!m.air&&f.t>=m.st+m.ac+m.re)set(f,'idle');break}
@@ -1017,7 +1019,7 @@ function camera(snapTo){const co=M.mode==='co',up=f=>!f.extra&&(f.hp>0||slotLeft
  if(!NET.on&&!co&&!M.boss)for(const f of G.f){const lo=Math.max(f.w+4,mid-W/2+f.w+3),hi=Math.min(AW-f.w-4,mid+W/2-f.w-3);if(f.x<lo)f.x=lo;if(f.x>hi)f.x=hi}
  // the two on one side never walk off each other's screen, also when one phone shows less than the other
  else if(co&&!M.guest&&hs.length>1){const g=NET.o&&NET.o.presence?+NET.o.presence.vw:0,r=(g>=300&&g<2000?Math.min(W,g):W)-80,[a,b]=hs,d=b.x-a.x;if(Math.abs(d)>r){const x=(Math.abs(d)-r)*Math.sign(d);if(b.cpu)b.x-=x;else{a.x+=x/2;b.x-=x/2}}}}
-const runStep=f=>{const o=foe(f);if(!o)return;if(f.big)stepBig(f,o);else step(f,o)};
+const runStep=f=>{const o=foe(f);if(!o)return;NET.who=NET.on&&f.ctl===CT[1];if(f.big)stepBig(f,o);else step(f,o);NET.who=0};
 function tick(){time++;pads();if(NET.on&&!NET.host){netGuest();return}if(NET.on)netRecv();if(!G.on||paused||(NET.on&&NET.hold)){if(NET.on)netSend();return}
  if(G.ann&&++G.ann.t>G.ann.l)G.ann=null;if(G.shake>0)G.shake*=.86;if(G.flash>0)G.flash--;if(G.cheer>0)G.cheer--;
  if(NET.on)netSend();
@@ -1034,7 +1036,7 @@ function tick(){time++;pads();if(NET.on&&!NET.host){netGuest();return}if(NET.on)
  const lie=f=>f.st==='held'||f.st==='roll'||f.st==='down'||f.st==='ko'||f.st==='bdie'||f.thru;
  for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(a.side===b.side||lie(a)||lie(b)||Math.abs(a.y-b.y)>=(a.big||b.big?150:60))continue;const d=b.x-a.x,m=(a.w+b.w)*(a.big||b.big?.72:.9);if(Math.abs(d)<m){const p=(m-Math.abs(d))/2,s=d>=0?1:-1;if(a.big)b.x+=s*Math.min(5,p*2);else if(b.big)a.x-=s*Math.min(5,p*2);else{a.x-=s*p;b.x+=s*p}}}
  for(const f of G.f)f.x=Math.max(Math.min(f.w,40)+4,Math.min(AW-Math.min(f.w,40)-4,f.x));
- camera();for(const f of G.f)if(!f.big)poseOf(f);flow()}
+ camera();for(const f of G.f)if(!f.big)poseOf(f);flow();NET.ak=NET.pk}
 function draw(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;if(!G.on){drawTitle();return}
  const q=G.shake>.6?G.shake:0;ctx.save();if(q)ctx.translate(Math.round((Math.random()-.5)*q),Math.round((Math.random()-.5)*q));drawBG(G.stage);
  if(G.cut){ctx.globalAlpha=.6;R(-10,-10,W+20,H+20,G.cut.u?'#3a0610':'#0c1024');ctx.globalAlpha=1}
@@ -1112,48 +1114,76 @@ for(const ev of['touchstart','touchmove'])$('pad').addEventListener(ev,e=>e.prev
 const touchOn=()=>{if(!document.body.classList.contains('touch')){document.body.classList.add('touch');if(G.on)layPads();resize()}};if(matchMedia('(pointer:coarse)').matches)touchOn();addEventListener('touchstart',touchOn,{passive:true,once:true});
 function netSend(){if(!NET.r||time%2)return;NET.ev=NET.ev.filter(e=>time-e[1]<26);const F=G.f,ix=f=>F.indexOf(f);
  const h=M&&G.on?{id:NET.mid,mode:M.mode,need:M.need,n:M.n,kind:M.kind,mid:M.midNo,st:G.stage,lad:M.lad||'',bs:M.bossId||'',tm:M.teams,i:M.i,w:M.wins,sl:M.slots?M.slots.map(s=>[s.side,s.ids,s.i,s.ctl]):0}:null;
- const s=h?{t:time,g:[PH.indexOf(G.ph),G.tm,G.cut?[ix(G.cut.f),G.cut.t,G.cut.n,G.cut.u||0]:0,r0(G.shake),G.cheer>0?1:0,G.flash,paused?1:0],
-  f:F.map(f=>[CH.indexOf(f.c),f.v,f.side,CT.indexOf(f.ctl),q1(f.x),q1(f.y),q1(f.vx),f.face,FS.indexOf(f.st),f.t,mvCode(f),q1(f.hp),f.max,r0(f.pw),f.burst||0,(f.shd>0?1:0)|(f.frz?2:0)|(f.big?4:0)|(f.extra?8:0)|(f.hc?16:0)|(f.red?32:0)|(f.cpu?64:0),f.fl,f.d||0,f.rd||0,f.cmbT>0?f.cmb:0]),
+ const s=h?{t:time,g:[PH.indexOf(G.ph),G.tm,G.cut?[ix(G.cut.f),G.cut.t,G.cut.n,G.cut.u||0]:0,r0(G.shake),G.cheer>0?1:0,G.flash,paused?1:0,NET.ak],
+  f:F.map(f=>[CH.indexOf(f.c),f.v,f.side,CT.indexOf(f.ctl),q1(f.x),q1(f.y),q1(f.vx),f.face,FS.indexOf(f.st),f.t,mvCode(f),q1(f.hp),f.max,r0(f.pw),f.burst||0,(f.shd>0?1:0)|(f.frz?2:0)|(f.big?4:0)|(f.extra?8:0)|(f.hc?16:0)|(f.red?32:0)|(f.cpu?64:0)|(G.shots.some(s=>s.own===f&&!s.sup&&!s.trap&&!s.orb)?128:0),f.fl,f.d||0,f.rd||0,f.cmbT>0?f.cmb:0]),
   s:G.shots.slice(-26).map(p=>[r0(p.x),r0(p.y),q1(p.vx),q1(p.r),p.d,p.c||0,p.t,p.word||(p.ch?CH.indexOf(p.ch):0)]),p:G.pil.map(p=>[r0(p.x),p.t,p.d]),b:G.beams.map(b=>[ix(b.own),b.t,b.l,b.c,b.z||0]),d:G.drops.map(p=>[r0(p.x),p.t,p.w,p.d]),m:G.met.map(m=>[ix(m.own),r0(m.x||0),r0(m.y||0),r0(m.r),m.t,m.u,m.d,m.c]),a:G.ally?[r0(G.ally.x),r0(G.ally.y),G.ally.t,G.ally.face]:0}:null;
  let ev=NET.ev.map(([n,,...a])=>[n,...a.map(v=>typeof v==='number'?q1(v):v)]);const pack=()=>({h,s,e:ev,r:NET.res,cfg:NET.cfg,g:NET.oid});let o=pack(),z=0;
  while(enc.encode(JSON.stringify(o)).length>3700&&z++<8){if(ev.length>4)ev=ev.slice(Math.ceil(ev.length/2));else if(s)s.s=s.s.slice(Math.ceil(s.s.length/2));o=pack()}
  NET.r.presence(o).catch(()=>{})}
-function netRecv(){const p=NET.o&&NET.o.presence;NET.lag=0;if(!p)return;NET.hold=p.pz?1:0;const c=CT[1],i=Array.isArray(p.i)?p.i:[0,[]],b=i[0]|0;['l','r','u','d','g'].forEach((k,j)=>{c[k]=b>>j&1});
- for(const e of Array.isArray(i[1])?i[1]:[]){const id=e[0]|0,k=String(e[1]);if(id<=NET.ppid)continue;NET.ppid=id;if(k==='go'){if(!$('result').hidden)$('rGo').click();continue}const f=G.f.find(v=>v.ctl===c);if(k[0]==='w'){const m=f&&f.c.list[+k.slice(1)];if(m){c.want=m.m;press(c,'w')}}else if('pksxrjg'.includes(k))press(c,k)}}
+// The guest's stick and buttons come as a list stamped with the guest's own clock, sent again until newer ones push them out.
+// They are played back at the pace they were made, a moment later, so a lost or late packet neither drops a short tap nor changes a combo.
+const BIT=['l','r','u','d','g'];
+function netRecv(){const p=NET.o&&NET.o.presence;NET.lag=0;if(!p)return;NET.hold=p.pz?1:0;const c=CT[1],i=Array.isArray(p.i)?p.i:[0,[]],k=+i[0]||0;
+ for(const e of Array.isArray(i[1])?i[1]:[]){const id=e[0]|0;if(id<=NET.ppid)continue;NET.ppid=id;NET.iq.push([+e[1]||0,String(e[2])])}
+ if(k-NET.pk>40||NET.pk-k>40){NET.pk=k-2;NET.gap=9}else if(NET.pk<k){NET.pk++;NET.gap=Math.min(NET.gap,k-NET.pk);if(time%50===0){if(NET.gap>1)NET.pk++;NET.gap=9}}else NET.gap=0;
+ while(NET.iq.length&&NET.iq[0][0]<=NET.pk){const v=NET.iq.shift()[1];
+  if(v[0]==='D'){const b=+v.slice(1)|0;BIT.forEach((q,n)=>{c[q]=b>>n&1});continue}
+  if(v==='go'){if(!$('result').hidden)$('rGo').click();continue}
+  const f=G.f.find(q=>q.ctl===c);if(v[0]==='w'){const m=f&&f.c.list[parseInt(v.slice(1))];if(m){c.want=m.m;c.wb=v.endsWith('k')?'k':'p';press(c,'w',12)}}else if(v.length===1&&'pksxrjg'.includes(v))press(c,v,12)}}
 // buttons on the guest's device: stick motions are read there, so a slow line cannot spoil them
-function netPress(b){const f=myF();let k=b;if(f&&(b==='p'||b==='k')){const m=cmd(f,b),i=m?f.c.list.findIndex(e=>e.m===m):-1;if(i>=0){k='w'+i;CT[0].h.length=0}}NET.pq.push([++NET.pid,k]);NET.pq=NET.pq.slice(-8)}
+const netPush=k=>{NET.pq.push([++NET.pid,time,k]);if(NET.pq.length>24)NET.pq.shift()};
+function netPress(b){const c=CT[0],f=myF();let k=b,m=null;if(f&&(b==='p'||b==='k')){m=cmd(f,b);const i=m?f.c.list.findIndex(e=>e.m===m):-1;if(i>=0){k='w'+i+b;c.h.length=0;c.want=m;c.wb=b;c.q.w=9}else m=null}netPush(k);return!m}
+// ---------- the guest's own fighter moves at once on the guest's phone; the host's answer then corrects it ----------
+const FORCED=new Set(['held','block','hit','fall','down','up','win','ko','su','bst','intro']),KIND={idle:'g',walk:'g',crouch:'g',land:'sp'};
+function ghost(f){if(NET.gst>0){NET.gst--;return}const S={...G},hp=f.hp;NET.gh=1;
+ G.f=G.f.map(q=>q===f?q:{...q,q:[...q.q],g:{...q.g}});Object.assign(G,{shots:f.busy?[{own:f}]:[],pil:[],beams:[],drops:[],met:[],fx:[],stop:0,cut:null});
+ try{const n=f.burst&&time%3===0?2:1;for(let i=0;i<n;i++){const o=foe(f);if(o)step(f,o)}
+  if(!['roll','held','down','ko'].includes(f.st)&&!f.thru)for(const o of G.f){if(o.side===f.side||['roll','held','down','ko','bdie'].includes(o.st)||Math.abs(o.y-f.y)>=(o.big?150:60))continue;const d=f.x-o.x,m=(f.w+o.w)*(o.big?.72:.9);if(Math.abs(d)<m)f.x+=(d>=0?1:-1)*(o.big?Math.min(5,m-Math.abs(d)):(m-Math.abs(d))/2)}
+  f.x=Math.max(f.w+4,Math.min(AW-f.w-4,f.x))}catch(e){NET.fo=1}
+ const tr=G.fx.filter(p=>p.k==='after');NET.gst=G.stop;Object.assign(G,S);G.fx.push(...tr);NET.gh=0;f.tg=null;f.hp=hp;
+ // the big moves stop the whole game, so those wait for the host
+ if(FORCED.has(f.st)){f.st='idle';f.t=0;f.mv=null;NET.fo=1;NET.wait=time+90}
+ NET.H.set(time,{x:f.x,st:f.st});NET.H.delete(time-150)}
+// a: this fighter as the host has it, after playing the guest's buttons up to tick ak. Returns true while the phone's own version is shown
+function netMine(f,a,ak){const st=FS[a[8]]||'idle',calm=G.ph==='fight'&&!G.cut&&!FORCED.has(st);f.busy=a[15]&128;
+ if(!calm){NET.fo=1;NET.wait=0;return false}
+ if(NET.fo){if((st!=='idle'&&st!=='walk'&&st!=='crouch')||time<NET.wait)return false;NET.fo=NET.bad=NET.gst=0;NET.H.clear();f.x=a[4];f.y=0;f.vy=0;f.vx=0;f.st=st;f.t=a[9];f.mv=null;f.hc=0;f.face=a[7]<0?-1:1;return true}
+ const h=NET.H.get(ak);if(!h)return true;const e=a[4]-h.x;if(Math.abs(e)>110){NET.fo=1;return false}
+ if(Math.abs(e)>1){const d=e*.25;f.x+=d;for(const q of NET.H.values())q.x+=d}
+ const kd=s=>KIND[s]||s;NET.bad=kd(st)===kd(h.st)?0:NET.bad+1;if(NET.bad>9){NET.fo=1;return false}return true}
 const EV={st:(x,y,r,c)=>star(x,y,r,c),sp:(x,y,c,n,p)=>spark(x,y,c,Math.min(30,n),p),sy:(s,x,y,c,z)=>say(String(s).slice(0,40),x,y,c,z),du:(x,n)=>dust(x,Math.min(14,n)),ri:(x,y,c,r,l,d)=>ring(x,y,c,r,l,d),pi:(d,x,y,l,r)=>PIC[d]&&pic(d,x,y,l,r),tr:(i,c,l)=>G.f[i]&&trail(G.f[i],c,l),an:(s,l,b)=>announce(String(s).slice(0,40),l,String(b).slice(0,60)),sn:(n,b)=>Object.hasOwn(SFX,n)&&SFX[n](b)};
-function netGuest(){const c=CT[0],b=c.l|c.r<<1|c.u<<2|c.d<<3|(c.g?16:0);if(NET.r&&time%2===0)NET.r.presence({i:[b,NET.pq],vw:W,pz:paused?1:null}).catch(()=>{});NET.lag++;readDir(c);
+function netGuest(){const c=CT[0],b=c.l|c.r<<1|c.u<<2|c.d<<3|(c.g?16:0);if(b!==NET.bits){NET.bits=b;netPush('D'+b)}if(NET.r&&time%2===0)NET.r.presence({i:[time,NET.pq],vw:W,pz:paused?1:null}).catch(()=>{});NET.lag++;readDir(c);
  const p=NET.o&&NET.o.presence;if(!p)return;if(p.h&&p.h.id!==NET.gmid&&p.s)netBegin(p.h);if(!G.on||!M||!M.guest)return;
  if(p.s&&p.s.t!==NET.seen&&p.h){NET.seen=p.s.t;NET.lag=0;netApply(p.s,p.h)}
  for(const e of Array.isArray(p.e)?p.e:[])if(e[0]>NET.n){NET.n=e[0];const f=EV[e[1]];if(f)try{f(...e.slice(2))}catch(_){}}
- if(p.r&&p.r.id===NET.gmid&&NET.resId!==p.r.id){NET.resId=p.r.id;music.stop();res(String(p.r.t),String(p.r.p),String(p.r.go),()=>{NET.pq.push([++NET.pid,'go']);if(p.r.go==='처음으로')home()})}
- if(G.ann&&++G.ann.t>G.ann.l)G.ann=null;if(G.cheer>0)G.cheer--;fxStep();if(!G.cut&&!NET.hold){for(const q of G.shots){q.t++;q.x+=q.vx}for(const l of[G.pil,G.beams,G.drops,G.met])for(const q of l)q.t++;for(const f of G.f){f.t++;f.nx+=f.vx;f.x+=(f.nx-f.x)*.45;f.y+=(f.ny-f.y)*.55;if(f.fl>0)f.fl--}}
+ if(p.r&&p.r.id===NET.gmid&&NET.resId!==p.r.id){NET.resId=p.r.id;music.stop();res(String(p.r.t),String(p.r.p),String(p.r.go),()=>{netPush('go');if(p.r.go==='처음으로')home()})}
+ if(G.ann&&++G.ann.t>G.ann.l)G.ann=null;if(G.cheer>0)G.cheer--;fxStep();if(!G.cut&&!NET.hold){for(const q of G.shots){q.t++;q.x+=q.vx}for(const l of[G.pil,G.beams,G.drops,G.met])for(const q of l)if(!(q.l&&q.t>=q.l-1))q.t++;const me=myF();if(me&&(NET.fo||G.ph!=='fight')){const q=me.ctl.q;for(const k in q)if(q[k]>0)q[k]--}for(const f of G.f){if(f===me&&!NET.fo){if(f.fl>0)f.fl--;ghost(f);continue}f.t++;f.nx+=f.vx;f.x+=(f.nx-f.x)*.45;f.y+=(f.ny-f.y)*.55;if(f.fl>0)f.fl--}}
  for(const f of G.f)if(!f.big)poseOf(f);camera()}
 function netBegin(h){NET.gmid=h.id;$('result').hidden=true;$('room').hidden=true;const ok=a=>Array.isArray(a)?a.map(String).filter(byId):[];M={guest:1,net:1,mode:h.mode==='co'?'co':'duo',need:h.need|0,n:h.n,lad:String(h.lad),kind:String(h.kind),boss:h.kind==='m'||h.kind==='F',midNo:h.mid|0,bossId:String(h.bs),team:h.mode!=='co'&&h.need>1,lv:0,teams:[ok(h.tm[0]),ok(h.tm[1])],i:h.i,wins:h.w,round:1};
  G.stage=Math.max(0,Math.min(ST.length-1,h.st|0));Object.assign(G,{f:[],shots:[],pil:[],beams:[],drops:[],met:[],fx:[],ally:null,cut:null,on:true,ann:null,crowd:CH.filter(c=>!c.golem&&!c.hv).slice(0,12)});cam=0;NET.first=1;setArena();show('fight');music.start(M.boss)}
 function netApply(s,h){const sl=Array.isArray(h.sl)?h.sl.map(a=>({side:a[0],ids:a[1].map(String).filter(byId),i:a[2]|0,ctl:a[3]})):null;let fresh=G.f.length!==s.f.length||JSON.stringify([h.i,h.w])!==JSON.stringify([M.i,M.wins]);M.i=h.i;M.wins=h.w;
- G.f=s.f.map((a,i)=>{const c=CH[a[0]]||CH[0],fl=a[15];let f=G.f[i];if(!f||f.c!==c||f.side!==a[2]){f=mkF(c.id,a[2],{alt:a[1],big:fl&4,max:a[12]});f.x=a[4];f.y=a[5];fresh=1}
+ G.ph=PH[s.g[0]]||'fight';G.cut=s.g[2]&&G.f[s.g[2][0]]?G.cut||{f:G.f[s.g[2][0]],t:s.g[2][1],n:String(s.g[2][2]),u:s.g[2][3]}:null;
+ G.f=s.f.map((a,i)=>{const c=CH[a[0]]||CH[0],fl=a[15];let f=G.f[i];if(!f||f.c!==c||f.side!==a[2]){f=mkF(c.id,a[2],{alt:a[1],big:fl&4,max:a[12]});f.x=a[4];f.y=a[5];fresh=1;if(a[3]===1)NET.fo=1}
   // the guest's own fighter is always player one on their device
-  f.ctl=CT[a[3]===1?0:a[3]===0?1:Math.min(4,a[3])];f.cpu=!!(fl&64);f.extra=fl&8;if(sl)f.sl=sl.find(q=>q.ctl===a[3]);const st=FS[a[8]]||'idle';if(st!==f.st||Math.abs(a[9]-f.t)>3){f.st=st;f.t=a[9]}
+  f.ctl=CT[a[3]===1?0:a[3]===0?1:Math.min(4,a[3])];f.cpu=!!(fl&64);f.extra=fl&8;if(sl)f.sl=sl.find(q=>q.ctl===a[3]);f.hp=a[11];f.max=a[12]||100;f.pw=a[13];f.burst=a[14];f.shd=fl&1;f.red=fl&32;f.fl=a[16];f.cmb=a[19];f.cmbT=a[19]?9:0;if(a[3]===1&&netMine(f,a,s.g[7])){f.nx=f.x;f.ny=f.y;f.frz=0;return f}const st=FS[a[8]]||'idle';if(st!==f.st||Math.abs(a[9]-f.t)>3){f.st=st;f.t=a[9]}
   const m=a[10];f.mv=f.st==='atk'?{...(NM[m]||NM.p1),id:NM[m]?m:'p1'}:f.big?{k:String(m)}:m>=0&&c.list[m]&&(f.st==='sp'||f.st==='su')?c.list[m].m:{k:'x',st:8};
-  f.nx=a[4]+a[6]*2;f.ny=a[5];if(Math.abs(f.nx-f.x)>120)f.x=f.nx;f.vx=a[6];f.face=a[7]<0?-1:1;f.hp=a[11];f.max=a[12]||100;f.pw=a[13];f.burst=a[14];f.shd=fl&1;f.frz=fl&2?'#9fe3ff':0;f.hc=fl&16;f.red=fl&32;f.fl=a[16];f.d=a[17];f.rd=a[18];f.cmb=a[19];f.cmbT=a[19]?9:0;return f});
+  f.nx=a[4]+a[6]*2;f.ny=a[5];if(Math.abs(f.nx-f.x)>120)f.x=f.nx;f.vx=a[6];f.face=a[7]<0?-1:1;f.frz=fl&2?'#9fe3ff':0;f.hc=fl&16;f.d=a[17];f.rd=a[18];return f});
  const F=G.f,own=i=>F[i]||F[0],has=d=>d==='beast'||d==='mini'||d==='wave'||d==='word'||Object.hasOwn(PIC,d);
  G.shots=s.s.filter(p=>has(p[4])).map(p=>({x:p[0]+p[2],y:p[1],vx:p[2],r:p[3],d:p[4],c:p[5]||undefined,t:p[6],word:String(p[7]),ch:CH[p[7]]||CH[0]}));G.pil=s.p.filter(p=>p[2]==='flower'||has(p[2])).map(p=>({x:p[0],t:p[1],d:p[2]}));G.beams=s.b.map(b=>({own:own(b[0]),t:b[1],l:b[2],c:b[3],z:b[4]}));G.drops=s.d.filter(p=>has(p[3])).map(p=>({x:p[0],t:p[1],w:p[2]||1,d:p[3]}));G.met=s.m.filter(m=>has(m[6])).map(m=>({own:own(m[0]),x:m[1],y:m[2],r:m[3],t:m[4],u:m[5],d:m[6],c:m[7]}));
  G.ally=s.a?{x:s.a[0],y:s.a[1],t:s.a[2],face:s.a[3]}:null;const g=s.g;G.ph=PH[g[0]]||'fight';G.tm=g[1];G.cut=g[2]&&F[g[2][0]]?{f:F[g[2][0]],t:g[2][1],n:String(g[2][2]),u:g[2][3]}:null;G.shake=g[3];if(g[4])G.cheer=30;G.flash=g[5];NET.hold=g[6];if(fresh)hudInit();if(NET.first){NET.first=0;camera(1)}}
 // ---------- making and joining a room ----------
-let roomGo='co';
+let roomGo='co';const VER=5;
 function roomShow(g){roomGo=g;$('roomT').textContent=g==='co'?'가족과 함께 2대2':'가족과 대결';show('room');$('roomTop').hidden=false;$('roomCode').hidden=true;rs(g==='co'?'둘이 한편이 되어 끝판왕까지 가요. 한 사람은 방을 만들고, 한 사람은 그 숫자를 적고 들어가요.':'한 사람은 방을 만들고, 한 사람은 그 숫자를 적고 들어가요.')}
 const rs=(t,...btn)=>{$('roomMsg').textContent=t;$('roomBtn').textContent='';for(const[n,f,c]of btn){const b=document.createElement('button');b.className='b '+(c||'');b.textContent=n;b.onclick=()=>{SFX.ui();f()};$('roomBtn').append(b)}};
 const NOROOM='여기서는 방을 만들 수 없어요. 클로드에 로그인하고, 이 게임에 초대받은 사람끼리만 방에서 만날 수 있어요.',NONET='방에 연결하지 못했어요. 인터넷을 확인하고 다시 해 봐요.';
 async function roomNS(){if(NET.ns)return NET.ns;rs('연결하는 중...');let ns=null;try{ns=window.claude&&claude.use?await Promise.race([claude.use('room'),new Promise(r=>setTimeout(r,15000,null))]):window.golemRelay?await golemRelay():null}catch(e){}return NET.ns=ns}
 async function roomOpen(host,code){const ns=await roomNS();if(!ns)return rs(window.golemRelay?NONET:NOROOM);$('roomTop').hidden=true;rs('방에 들어가는 중...');let r;try{r=await ns.join('golem-'+code)}catch(e){$('roomTop').hidden=false;return rs(e&&(e.code==='not_granted'||e.code==='not_permitted')?NOROOM:'지금은 방에 들어갈 수 없어요. 조금 뒤에 다시 해 봐요.')}
- Object.assign(NET,{on:1,host:host?1:0,r,code,o:null,oid:'',ev:[],n:0,seen:0,pid:0,pq:[],ppid:0,mid:0,gmid:0,res:null,resId:0,cfg:null,cid:0,hold:0,lag:0,pick:null});r.presence({role:host?'host':'guest'}).catch(()=>{});
+ Object.assign(NET,{on:1,host:host?1:0,r,code,o:null,oid:'',ev:[],n:0,seen:0,pid:0,pq:[],ppid:0,mid:0,gmid:0,res:null,resId:0,cfg:null,cid:0,hold:0,lag:0,pick:null,iq:[],pk:0,ak:0,gap:9,fo:1,bad:0,gst:0,wait:0,bits:-1,who:0});NET.H.clear();r.presence({role:host?'host':'guest',v:VER}).catch(()=>{});
  NET.off=[r.onPeers(roomPeers,()=>{if(NET.on)lost('방 연결이 끊어졌어요.')})];if(host)hostWait();else{rs('방장을 찾는 중...');setTimeout(()=>{if(NET.r===r&&!NET.o){roomLeave();$('roomTop').hidden=false;rs(`${code}번 방을 찾지 못했어요. 숫자를 다시 확인해 봐요.`)}},7000)}}
 function hostWait(){$('roomCode').textContent=NET.code;$('roomCode').hidden=false;rs(`가족에게 이 숫자를 알려 주세요. 가족 폰에서도 이 게임을 열고 "${$('roomT').textContent}"를 누른 뒤 숫자를 적으면 만나요.`)}
 function roomPeers(ch){const want=NET.host?'guest':'host',L=ch.peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.role===want);
  if(NET.oid){const p=L.find(q=>q.peer===NET.oid);if(!p){if(ch.left.some(q=>q.peer===NET.oid))lost('친구가 방에서 나갔어요.');return}NET.o=p}
- else if(L.length){NET.o=L[0];NET.oid=L[0].peer;SFX.win();if(NET.host)roomGo==='co'?netCfg('co',3):hostMenu();else rs('들어왔어요! 잠깐만 기다려요.')}
+ else if(L.length){if(L[0].presence.v!==VER){roomLeave();$('roomTop').hidden=false;$('roomCode').hidden=true;rs('두 폰의 게임 버전이 달라요. 두 폰 모두 게임을 완전히 닫았다가 다시 열어 주세요.');return}NET.o=L[0];NET.oid=L[0].peer;SFX.win();if(NET.host)roomGo==='co'?netCfg('co',3):hostMenu();else rs('들어왔어요! 잠깐만 기다려요.')}
  const p=NET.o&&NET.o.presence;if(!p)return;
  if(NET.host){if(p.pick&&NET.cfg&&p.pick.id===NET.cfg.id&&Array.isArray(p.pick.ids)){NET.opick=p.pick.ids.map(String).filter(i=>{const c=byId(i);return i==='rnd'||(c&&!c.hv)}).slice(0,NET.cfg.need);tryStart()}}
  else{const me=ch.peers.find(q=>q.sameTab);if(p.g&&me&&p.g!==me.peer){roomLeave();$('roomTop').hidden=false;rs('이 방은 벌써 두 사람이 다 찼어요.');return}
