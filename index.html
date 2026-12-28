@@ -3,6 +3,20 @@
 <title>철골렘 파이터</title>
 <meta name="claude:search" content="철골렘 피하기의 친구들과 새 친구 100명이 나오는 픽셀 격투 게임. 캐릭터 115명, 저마다 기술 12가지와 초초초필살기. 기를 모아 터트리면 빨갛게 변하고 빨라진다. 외계인 중간보스 5단계를 지나 끝판왕 쫓아오는 괴물과 싸우는 1대1, 3대3, 2대2 스테이지, 한 기기 또는 방을 만들어 각자 기기로 하는 가족 대결. 움직이는 배경 26가지. 폰 터치, 키보드, 게임패드. 2D fighting game, co-op, versus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1d2433">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="철골렘 파이터">
+<meta property="og:title" content="철골렘 파이터">
+<meta property="og:description" content="철골렘 피하기 친구들의 격투 게임">
+<meta property="og:image" content="https://wonduk2000.github.io/iron-golem-fighter/icon-512.png">
+<style>@media(max-height:480px){#lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#lv .b{padding:4px 2px;font-size:15px;min-width:0;line-height:1.15}}
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+#appDlg ol{margin:0;padding-left:24px;display:grid;gap:8px}#appDlg svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -1153,4 +1167,5 @@ function loop(t){requestAnimationFrame(loop);const d=Math.min(100,t-last);last=t
 requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.load){const all=[...new Set(CH.filter(c=>c.sh==null).map(c=>c.n+(c.list||[]).map(e=>e.m.n+(e.m.words||[]).join('')).join('')).join('')+'싸워라!라운드승리비겼다시간끝연타성공철벽마지막대결등장연습작진짜방치워0123456789KOP기폭발가득초중간보스끝판왕우민이나타났등장외계인스테이지친구짝꿍우리편')].join('');document.fonts.load('20px "Black Han Sans"',all).catch(()=>{})};
 }
-</script></body></html>
+</script>
+<script src="app.js"></script></body></html>
