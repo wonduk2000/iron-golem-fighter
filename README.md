@@ -30,6 +30,6 @@ https://wonduk2000.github.io/iron-golem-fighter/
 | 이동 | W A S D | 방향키 |
 | 주먹 / 발차기 | F / G | J / K |
 | 필살기 / 초필살기 | H / R | L / I |
-| 구르기 / 기 모으기 | T / Y | O / U |
+| 구르기 / 기 폭발 | T / Y | O / U |
 
 `mqtt.min.js`는 [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.18.1이고 MIT 라이선스예요.
