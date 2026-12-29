@@ -114,7 +114,13 @@ body.stack #pz{top:calc(var(--st) + 112px)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
 .small{width:auto;gap:8px}.small .stick{width:104px;height:104px}.small .knob{width:46px;height:46px;margin:-23px}.small .btns{grid-template-columns:repeat(3,52px)!important;gap:7px}.small .btns button{width:52px!important;height:52px!important;font-size:14px!important}
 .small.p2{flex-direction:row-reverse}.small.p1 .knob{background:#ffb3a8}.small.p2 .knob{background:#a8d0ff}
-body:not(.touch) #pad{display:none}
+body:not(.touch) #pad,body.nopad #pad{display:none}body.touch.nopad.fight #view{bottom:0!important}
+body.touch:not(.nopad) #joy{display:none}body.nav button:focus,body.nav input:focus{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 9px var(--ink)}
+#keys{position:absolute;left:50%;bottom:calc(var(--sb) + 8px);transform:translateX(-50%);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94%;color:#fff;font-size:16px;line-height:1.3;background:rgba(29,36,51,.72);border-radius:10px;padding:5px 14px;pointer-events:none}
+#keys b{display:inline-block;font-weight:400;background:#fff;color:var(--ink);border-radius:5px;padding:0 7px;margin-right:6px}
+#padSee{display:flex;flex-wrap:wrap;gap:7px}#padSee span{border:2px solid var(--ink);border-radius:8px;padding:4px 10px;background:#fff}#padSee .on{background:var(--yel)}#padMsg strong{font:400 1.5em "Black Han Sans",sans-serif}
+#tell{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:var(--ink);color:#fff;border:3px solid #fff;border-radius:12px;padding:8px 18px;font-size:18px;z-index:9;pointer-events:none;white-space:nowrap}
+@media(min-width:1100px) and (min-height:640px){.sheet>.in{max-width:min(1500px,94vw)}#room>.in{max-width:560px!important}.sel{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}#grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}#grid button{min-height:124px;font-size:18px}#grid canvas{width:84px!important;height:78px!important}.menu{width:min(640px,100%)}}
 @media(orientation:portrait){
  body.touch.fight #view{bottom:calc(var(--sb) + 236px)}
  body.touch #pad{height:calc(var(--sb) + 236px);background:var(--red);border-top:5px solid var(--ink);align-items:center;padding-bottom:var(--sb)}
@@ -138,18 +144,19 @@ body:not(.touch) #pad{display:none}
   </div>
   <button id="miss" hidden></button>
   <button class="b" id="pz" hidden>멈춤</button>
+  <div id="keys" hidden></div>
  </div>
  <div id="pad" hidden></div>
 
  <section id="title">
   <h1>철골렘 파이터</h1>
   <div class="menu">
-   <button class="b yel big wide" data-go="room" id="goRoom">가족과 함께 2대2<small>각자 폰으로 한편이 되어 끝판왕까지, 3명씩 골라요</small></button>
+   <button class="b yel big wide" data-go="room" id="goRoom">가족과 함께 2대2<small>폰이나 컴퓨터에서 각자 열고 한편이 되어 끝판왕까지</small></button>
    <button class="b red big" data-go="solo">1대1 스테이지<small>외계인을 지나 끝판왕까지</small></button>
    <button class="b blue big" data-go="team">3대3 스테이지<small>친구 셋이 이어서 싸워요</small></button>
    <button class="b blue big" data-go="co">혼자서 2대2<small>컴퓨터 친구와 한편으로</small></button>
-   <button class="b red big" data-go="duo" id="goDuo">가족과 대결<small>각자 폰으로 겨뤄요</small></button>
-   <div class="seg" id="lv"><button class="b" data-l="0">쉬움</button><button class="b" data-l="1">보통</button><button class="b" data-l="2">어려움</button><button class="b" id="snd">소리 켜짐</button><button class="b" id="how">조작법</button><button class="b" data-go="train">연습하기</button></div>
+   <button class="b red big" data-go="duo" id="goDuo">가족과 대결<small>폰이나 컴퓨터로 겨뤄요</small></button>
+   <div class="seg" id="lv"><button class="b" data-l="0">쉬움</button><button class="b" data-l="1">보통</button><button class="b" data-l="2">어려움</button><button class="b" id="snd">소리 켜짐</button><button class="b" id="how">조작법</button><button class="b" data-go="train">연습하기</button><button class="b" id="joy">조이스틱</button><button class="b" id="full" hidden>전체 화면</button></div>
   </div>
  </section>
 
@@ -165,7 +172,7 @@ body:not(.touch) #pad{display:none}
    <div id="roomTop" style="display:grid;gap:12px"><button class="b red" id="mkRoom">방 만들기</button><div style="display:flex;gap:8px"><input id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="방 번호 네 자리" placeholder="방 번호"><button class="b yel" id="inRoom" style="flex:none">들어가기</button></div></div>
   </div></div></section>
 
- <div class="dlg" id="pause" hidden><div><h2>잠깐 멈춤</h2><div id="pmv"></div><div class="row"><button class="b yel" id="resume">계속하기</button><button class="b" id="quit">처음으로</button></div></div></div>
+ <div class="dlg" id="pause" hidden><div><h2>잠깐 멈춤</h2><div id="pmv"></div><div class="row"><button class="b yel" id="resume">계속하기</button><button class="b" id="joy2">조이스틱</button><button class="b" id="quit">처음으로</button></div></div></div>
  <div class="dlg" id="result" hidden><div><h2 id="rT"></h2><p id="rP"></p><div class="row"><button class="b yel" id="rGo"></button><button class="b" id="rHome">처음으로</button></div></div></div>
  <div class="dlg" id="help" hidden><div><h2>조작법</h2><table>
   <tr><td>막기</td><td>상대 반대쪽으로 스틱을 밀고 있기</td></tr>
@@ -180,9 +187,12 @@ body:not(.touch) #pad{display:none}
   <tr><td>초필살기</td><td>게이지가 가득 차면 아래에서 앞으로 두 번 굴리고 주먹이나 발차기</td></tr>
   <tr><td>쉬운 버튼</td><td>필살기, 초필살기 버튼은 스틱을 안 돌려도 하나씩 나가요</td></tr>
   <tr><td>구르기</td><td>구르는 동안은 공격에 안 맞아요</td></tr>
+  <tr><td>조이스틱</td><td>연결하고 버튼을 한 번 누르면 켜져요. 첫 화면의 조이스틱에서 버튼을 내 마음대로 맞출 수 있어요</td></tr>
   <tr><td>키보드</td><td>WASD 이동, F 주먹, G 발차기, H 필살기, R 초필살기, T 구르기, Y 기</td></tr>
   <tr><td>키보드 (방향키)</td><td>방향키 이동, J 주먹, K 발차기, L 필살기, I 초필살기, O 구르기, U 기</td></tr>
  </table><button class="b yel" id="helpX">알겠어요</button></div></div>
+ <div class="dlg" id="padDlg" hidden><div><h2>조이스틱</h2><p id="padMsg" role="status"></p><div id="padSee"></div><p id="padWeb" hidden style="user-select:text;-webkit-user-select:text"><a href="https://wonduk2000.github.io/iron-golem-fighter/" target="_blank" rel="noopener">wonduk2000.github.io/iron-golem-fighter</a></p><div class="row"><button class="b yel" id="padSet">버튼 맞추기</button><button class="b" id="padSkip" hidden>이건 건너뛰기</button><button class="b" id="padRe" hidden>처음 설정으로</button><button class="b" id="padX">닫기</button></div></div></div>
+ <div id="tell" role="status" hidden></div>
 </div>
 <script>
 {
@@ -1281,7 +1291,7 @@ function drawTitle(){const wide=W>H,cx=wide?W*.25:W/2;R(0,0,W,H,'#e5483b');ctx.f
  R(0,by+24,W,H,INK);R(0,by+24,W,3,'#ffd23f');drawGolem(cx,by,1,TT,g);
  const L=[['kkotbi',-1,2],['seola',1,2],['boran',-1,1],['pagoeng',1,1],['ribbon',-1,0],['hattu',1,0]];L.forEach(([id,s,k],j)=>{if(k===2&&wide&&W<420)return;const x=cx+s*[27,68,104][k],y=by+22-k*5,q=[...[PO.p1,PO.idle,PO.win][k]],b=Math.sin(time*.1+j)*1.3;if(k===0){q[5]=30;q[7]=10}q[0]+=b;q[6]+=b;q[8]+=b;drawFriend(byId(id),0,q,x,y,s,{face:k===2?'smile':'shout',sc:[1,.95,.85][k]})})}
 // ---------- screens ----------
-function show(s){$('title').hidden=s!=='title';$('select').hidden=s!=='select';$('room').hidden=s!=='room';const f=s==='fight';$('hud').hidden=$('pz').hidden=!f;$('pad').hidden=!f;document.body.classList.toggle('fight',f);document.body.classList.toggle('two',!!(f&&M.two));if(f)layPads();resize()}
+function show(s){$('title').hidden=s!=='title';$('select').hidden=s!=='select';$('room').hidden=s!=='room';const f=s==='fight';$('hud').hidden=$('pz').hidden=!f;$('pad').hidden=!f;document.body.classList.toggle('fight',f);document.body.classList.toggle('two',!!(f&&M.two));if(f)layPads();resize();hint()}
 function home(){music.start('title');if(NET.on)roomLeave();G.on=false;$('miss').hidden=true;paused=false;M=null;for(const d of['pause','result','help'])$(d).hidden=true;clearCtl();show('title')}
 function resize(){const r=$('view').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);const bs=G.on&&M,bh=bs?(M.boss?480:M.mode==='co'?262:230):230,mw=bs?(M.boss?380:M.mode==='co'?470:280):280;H=bh;W=Math.round(H*w/h);if(W<mw){W=mw;H=Math.round(W*h/w)}if(W>AW){W=AW;H=Math.round(W*h/w)}SC=Math.max(1,Math.min(bs&&M.boss?2:4,Math.round(w*Math.min(2,devicePixelRatio||1)/W)));cv.width=W*SC;cv.height=H*SC;FY=Math.round(H-36-Math.max(0,H-260)*.24);BGc=null}
 addEventListener('resize',resize);
@@ -1315,11 +1325,71 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 // ---------- keyboard ----------
 const K1={KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',KeyF:'p',KeyG:'k',KeyH:'s',KeyR:'x',KeyT:'r!',KeyY:'g'},K2={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyJ:'p',KeyK:'k',KeyL:'s',KeyI:'x',KeyO:'r!',KeyU:'g'};const dn={};
 const keyDirs=()=>{const two=M&&M.two;for(const s of two?[0,1]:[0]){const m=s?[K2]:two?[K1]:[K1,K2],c=CT[s];for(const d of'lrudg')if(m.some(k=>Object.keys(k).some(x=>k[x]===d&&dn[x])))c[d]=1;else c[d]=PADS[s]&&PADS[s].dir&&PADS[s].dir[d]?1:0}};
-addEventListener('keydown',e=>{if(e.code==='Escape'&&G.on){pause(!paused);return}if(!G.on||paused||!$('result').hidden)return;const a=K1[e.code],b=K2[e.code];if(!a&&!b)return;e.preventDefault();if(e.repeat)return;dn[e.code]=1;const v=a||b;if('psxg'.includes(v)||v==='r!'||(v==='k'))press(CT[b&&M.two?1:0],v==='r!'?'r':v);if(v==='u')press(CT[b&&M.two?1:0],'j')});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&G.on){pause(!paused);return}if(!G.on||paused||!$('result').hidden)return;const a=K1[e.code],b=K2[e.code];if(!a&&!b)return;e.preventDefault();if(e.repeat)return;dn[e.code]=1;setDev('key');const v=a||b;if('psxg'.includes(v)||v==='r!'||(v==='k'))press(CT[b&&M.two?1:0],v==='r!'?'r':v);if(v==='u')press(CT[b&&M.two?1:0],'j')});
 addEventListener('keyup',e=>{dn[e.code]=0});addEventListener('blur',()=>{for(const k in dn)dn[k]=0});
 // ---------- gamepad ----------
-const gp=[{},{}];function pads(){if(G.on&&!paused){}
- const L=navigator.getGamepads?[...navigator.getGamepads()].filter(p=>p&&p.connected):[];if(G.on)keyDirs();const two=M&&M.two;L.slice(0,2).forEach((p,i)=>{const s=two?(L.length===1?1:i):0,c=CT[s],b=k=>p.buttons[k]&&p.buttons[k].pressed,x=p.axes[0]||0,y=p.axes[1]||0;if(!G.on||paused)return;if(x<-.4||b(14))c.l=1;if(x>.4||b(15))c.r=1;if(y<-.55||b(12))c.u=1;if(y>.45||b(13))c.d=1;if(b(6)||b(7))c.g=1;[[2,'p'],[0,'k'],[1,'s'],[3,'x'],[5,'r'],[4,'j'],[7,'g'],[6,'g']].forEach(([k,n])=>{if(b(k)&&!gp[i][k])press(c,n);gp[i][k]=b(k)})})}
+// ---------- joystick, gamepad and keyboard, in the menus as well as in a fight ----------
+// q names one input of a stick: {b:button} {a:axis,s:sign,z:rest} {h:hat axis,d:direction}
+const DIRS=[['U','위'],['D','아래'],['L','왼쪽'],['R','오른쪽']],ACTS=[['p','주먹'],['k','발차기'],['s','필살기'],['x','초필살기'],['r','구르기'],['g','기'],['z','멈춤']];
+const STD={p:{b:2},k:{b:0},s:{b:1},x:{b:3},r:{b:5},g:{b:7},z:{b:9}};
+const GP={st:{},maps:{},cur:null,learn:null,dev:'key',seen:{},ok:true};try{GP.maps=JSON.parse(localStorage.getItem('igf-pads'))||{}}catch(e){}
+const HAT=['U','UR','R','DR','D','DL','L','UL'],hat=v=>{const k=(v+1)*3.5,n=Math.round(k);return v<-1.05||v>1.05||Math.abs(k-n)>.12?'':HAT[n]};
+const padList=()=>{let L=[];try{L=navigator.getGamepads?[...navigator.getGamepads()]:[];GP.ok=!!navigator.getGamepads}catch(e){GP.ok=false}const fp=document.featurePolicy;if(fp&&fp.allowsFeature&&fp.features().includes('gamepad')&&!fp.allowsFeature('gamepad'))GP.ok=false;return L.filter(p=>p&&p.connected&&p.buttons.length+p.axes.length>2)};
+const inp=(p,q)=>q.b!=null?!!p.buttons[q.b]&&(p.buttons[q.b].pressed||p.buttons[q.b].value>.5):q.h!=null?hat(p.axes[q.h]).includes(q.d):(p.axes[q.a]-q.z)*q.s>.5;
+function readPad(p){const m=GP.maps[p.id]||{},o={},b=k=>!!p.buttons[k]&&p.buttons[k].pressed,x=p.axes[0]||0,y=p.axes[1]||0,std=p.mapping==='standard',h=!std&&p.axes.length>9?hat(p.axes[9]):'';
+ const D={L:x<-.4||(std&&b(14))||h.includes('L'),R:x>.4||(std&&b(15))||h.includes('R'),U:y<-.55||(std&&b(12))||h.includes('U'),D:y>.45||(std&&b(13))||h.includes('D')};
+ for(const[k]of DIRS)o[k]=m[k]?inp(p,m[k]):D[k];for(const[k]of ACTS)o[k]=inp(p,m[k]||STD[k]);if(std&&!m.g)o.g=o.g||b(6);return o}
+const setDev=d=>{if(d!=='touch'&&document.body.classList.contains('touch')&&!document.body.classList.contains('nopad')){document.body.classList.add('nopad');resize()}if(GP.dev!==d){GP.dev=d;hint()}};
+function pads(){if(G.on)keyDirs();const L=padList(),two=M&&M.two;GP.cur=L[0]||null;
+ L.slice(0,2).forEach((p,i)=>{const o=readPad(p),was=GP.st[p.index]||(GP.st[p.index]={rep:0}),hit=k=>o[k]&&!was[k];
+  if(!GP.seen[p.id]){GP.seen[p.id]=1;tell('조이스틱이 연결됐어요');if(p.mapping!=='standard'&&!GP.maps[p.id]&&!G.on)openPad()}
+  if(GP.learn)learn(p);
+  else if(!G.on||paused||!$('result').hidden){let d='';for(const[k]of DIRS)if(o[k])d=k;if(d&&(hit(d)||++was.rep>24&&was.rep%6===0)){if(hit(d))was.rep=0;nav(d)}if(!d)was.rep=0;
+   if(paused&&hit('z'))pause(false);else if(hit('k')||hit('p')||hit('z'))navGo();else if(hit('s'))navBack()}
+  else{const c=CT[two?(L.length===1?1:i):0];if(o.L)c.l=1;if(o.R)c.r=1;if(o.U)c.u=1;if(o.D)c.d=1;if(o.g)c.g=1;if(hit('z')){pause(true)}else for(const k of'pksxrg')if(hit(k))press(c,k)}
+  for(const k in o){if(o[k]&&!was[k])setDev('pad');was[k]=o[k]}});
+ if(!$('padDlg').hidden)padLive()}
+// ---- moving through the menus without a mouse
+const navRoot=()=>{const d=[...document.querySelectorAll('.dlg')].filter(e=>!e.hidden).pop();return d||(G.on?null:[$('title'),$('select'),$('room')].find(e=>!e.hidden))};
+const navList=r=>[...r.querySelectorAll('button,input')].filter(b=>!b.disabled&&b.offsetParent);
+const navAt=(r,L)=>L.includes(document.activeElement)?document.activeElement:null;
+const navFirst=(r,L)=>L.find(b=>b.closest('#grid')&&b.getAttribute('aria-pressed')==='true')||L.find(b=>b.classList.contains('yel')&&!b.closest('#lv'))||L[0];
+function navTo(b){document.body.classList.add('nav');b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'});if(b.closest('#grid')&&b.getAttribute('aria-pressed')!=='true')b.click()}
+function nav(d){const r=navRoot();if(!r)return;const L=navList(r),a=navAt(r,L);if(!L.length)return;if(!a)return navTo(navFirst(r,L));const A=a.getBoundingClientRect(),v=d==='U'||d==='D',s=d==='U'||d==='L'?-1:1;let best=null,bs=1e9;
+ for(const b of L){if(b===a)continue;const B=b.getBoundingClientRect(),c0=v?(A.top+A.bottom)/2:(A.left+A.right)/2,c1=v?(B.top+B.bottom)/2:(B.left+B.right)/2;if((c1-c0)*s<6)continue;const gap=v?(s>0?B.top-A.bottom:A.top-B.bottom):(s>0?B.left-A.right:A.left-B.right);if(gap<-6)continue;
+  const lo=v?Math.max(A.left,B.left):Math.max(A.top,B.top),hi=v?Math.min(A.right,B.right):Math.min(A.bottom,B.bottom),off=Math.max(0,lo-hi),mid=Math.abs(v?(A.left+A.right-B.left-B.right)/2:(A.top+A.bottom-B.top-B.bottom)/2),q=Math.max(0,gap)+off*3+mid*.15;if(!v&&off>0)continue;if(q<bs){bs=q;best=b}}
+ if(best)navTo(best);else if(v){const e=r.classList.contains('dlg')?r.firstElementChild:r;e.scrollBy(0,s*90)}}
+function navGo(){const r=navRoot();if(!r)return;const L=navList(r),a=navAt(r,L);if(!a)return navTo(navFirst(r,L));if(a.closest('#grid')){$('ok').click()}else a.click();const q=navRoot();if(q&&!navAt(q,navList(q))){const n=navList(q);if(n.length)navTo(navFirst(q,n))}}
+function navBack(){const r=navRoot();if(!r)return;const b=$({select:'back',room:'roomBack',pause:'resume',help:'helpX',padDlg:'padX',appDlg:'appX'}[r.id]||'-');if(b){b.click();const q=navRoot();if(q){const n=navList(q);if(n.length&&!navAt(q,n))navTo(navFirst(q,n))}}}
+addEventListener('keydown',e=>{const r=navRoot();if(!r||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.code],inI=e.target&&e.target.tagName==='INPUT';if(d){if(inI&&(d==='L'||d==='R'))return;e.preventDefault();nav(d)}else if((e.code==='Enter'||e.code==='NumpadEnter')&&!inI&&!e.repeat){const a=document.activeElement;if(!a||a===document.body||a.closest('#grid')){e.preventDefault();navGo()}}else if(e.code==='Escape'&&!G.on){e.preventDefault();navBack()}});
+addEventListener('pointerdown',e=>{document.body.classList.remove('nav');if(e.pointerType==='touch'){if(document.body.classList.contains('nopad')){document.body.classList.remove('nopad');resize()}GP.dev='touch';hint()}},true);
+// ---- a small line that says something happened
+let tellT=0;function tell(s){const e=$('tell');e.textContent=s;e.hidden=false;clearTimeout(tellT);tellT=setTimeout(()=>{e.hidden=true},3200)}
+// ---- what the buttons are called
+const nameQ=(p,q)=>{if(q.b==null)return q.a!=null?`${q.a+1}번 축`:'십자 단추';if(p&&p.mapping==='standard'){const ps=/054c|dualshock|dualsense|playstation/i.test(p.id),nin=/057e|pro controller|joy-con/i.test(p.id);const n=(ps?['✕','○','□','△','L1','R1','L2','R2','Create','Options']:nin?['B','A','Y','X','L','R','ZL','ZR','−','+']:['A','B','X','Y','LB','RB','LT','RT','View','Menu'])[q.b];if(n)return n}return q.b+1+'번'};
+function hint(){const e=$('keys');if(!e)return;const p=GP.cur,on=G.on&&(!document.body.classList.contains('touch')||document.body.classList.contains('nopad'));e.hidden=!on||GP.dev==='touch';if(e.hidden)return;e.textContent='';const m=p&&GP.maps[p.id]||{};
+ const L=GP.dev==='pad'&&p?ACTS.map(([k,n])=>[nameQ(p,m[k]||STD[k]),n]):[['W A S D','움직이기'],['J','주먹'],['K','발차기'],['L','필살기'],['I','초필살기'],['O','구르기'],['U','기'],['Esc','멈춤']];
+ for(const[k,n]of L){const s=document.createElement('span'),b=document.createElement('b');b.textContent=k;s.append(b,n);e.append(s)}}
+// ---- the joystick window: shows what is pressed, and lets the player choose the buttons
+function openPad(){$('padDlg').hidden=false;GP.learn=null;padDraw()}
+function closePad(){GP.learn=null;$('padDlg').hidden=true}
+let padKey='';function padLive(){const p=GP.cur,key=(p?p.id:'')+(GP.learn?GP.learn.i:'')+GP.ok;if(key!==padKey)padDraw();if(!p||GP.learn)return;const o=readPad(p);for(const e of $('padSee').children)e.classList.toggle('on',!!o[e.dataset.k])}
+function padDraw(){const p=GP.cur,l=GP.learn;padKey=(p?p.id:'')+(l?l.i:'')+GP.ok;const t=$('padMsg'),see=$('padSee');see.textContent='';$('padSet').hidden=!p||!!l;$('padRe').hidden=!p||!!l||!GP.maps[p.id];$('padSkip').hidden=!l;$('padSee').hidden=!p||!!l;$('padWeb').hidden=GP.ok;
+ if(!GP.ok){t.textContent='이 화면에서는 조이스틱을 쓸 수 없게 막혀 있어요. 아래 웹 주소를 크롬이나 엣지에서 열면 쓸 수 있어요.';return}
+ if(!p){t.textContent='조이스틱을 컴퓨터에 꽂거나 블루투스로 연결하고, 조이스틱의 버튼을 아무거나 한 번 눌러 주세요.';return}
+ if(l){const[k,n]=l.list[l.i],dr=DIRS.some(d=>d[0]===k);t.innerHTML='';const b=document.createElement('strong');b.textContent=dr?(k==='U'||k==='D'?n+'로':n+'으로'):n;t.append(`${l.i+1}/${l.list.length}  조이스틱에서 `,b,dr?' 미세요.':n==='기'?'를 모을 버튼을 누르세요.':' 버튼으로 쓸 것을 누르세요.');return}
+ t.textContent='연결됐어요. 눌러 보면 노랗게 켜져요. 다르게 나오면 버튼 맞추기를 누르세요.';const m=GP.maps[p.id]||{};for(const[k,n]of[...DIRS,...ACTS]){const s=document.createElement('span');s.dataset.k=k;s.textContent=ACTS.some(a=>a[0]===k)?`${n} ${nameQ(p,m[k]||STD[k])}`:n;see.append(s)}}
+const learnGo=()=>{if(!GP.cur)return;GP.learn={id:GP.cur.id,list:[...DIRS,...ACTS],i:0,map:{},base:null,wait:1};padDraw()};
+const snapPad=p=>({a:[...p.axes],b:p.buttons.map(b=>b.pressed||b.value>.5)});
+function learnNext(){const l=GP.learn;l.i++;l.wait=1;l.base=null;if(l.i>=l.list.length){GP.maps[l.id]=l.map;try{localStorage.setItem('igf-pads',JSON.stringify(GP.maps))}catch(e){}GP.learn=null;for(const i in GP.st)for(const[k]of ACTS)GP.st[i][k]=true;SFX.go();hint()}padDraw()}
+function learn(p){const l=GP.learn;if(p.id!==l.id)return;const n=snapPad(p);
+ // wait until everything is let go before the next question
+ if(l.wait){if(!l.rest){if(n.b.some(Boolean)&&(l.t=(l.t||0)+1)<150)return;l.rest=n}const calm=!n.b.some((b,i)=>b&&!l.rest.b[i])&&n.a.every((v,i)=>Math.abs(v-l.rest.a[i])<.3);l.wait=calm?l.wait+1:1;if(l.wait>8){l.wait=0;l.base=l.rest}return}
+ const k=l.list[l.i][0],dir=DIRS.some(d=>d[0]===k);let q=null;const b=n.b.findIndex((v,i)=>v&&!l.base.b[i]);if(b>=0)q={b};else{const a=n.a.findIndex((v,i)=>Math.abs(v-l.base.a[i])>(Math.abs(l.base.a[i])>1.05?.2:.6));if(a>=0){const z=l.base.a[a];q=dir&&(Math.abs(z)>1.05||a===9)&&hat(n.a[a])?{h:a,d:k}:{a,s:n.a[a]>z?1:-1,z:Math.abs(z)>1.05?0:z}}}
+ if(!q)return;const same=JSON.stringify(q);if(Object.values(l.map).some(v=>JSON.stringify(v)===same))return;if(l.last===same){if(++l.hold>2){l.map[k]=q;l.last='';SFX.ui();learnNext()}}else{l.last=same;l.hold=0}}
+$('joy').onclick=()=>{SFX.ui();openPad()};$('joy2').onclick=()=>{SFX.ui();openPad()};$('padX').onclick=closePad;$('padSet').onclick=learnGo;$('padSkip').onclick=()=>{if(GP.learn)learnNext()};$('padRe').onclick=()=>{if(GP.cur){delete GP.maps[GP.cur.id];try{localStorage.setItem('igf-pads',JSON.stringify(GP.maps))}catch(e){}padDraw();hint()}};
+addEventListener('gamepaddisconnected',e=>{if(!e.gamepad)return;delete GP.seen[e.gamepad.id];delete GP.st[e.gamepad.index];tell('조이스틱 연결이 끊겼어요');if(G.on&&GP.dev==='pad'&&!paused)pause(true)});
+if(document.fullscreenEnabled&&!matchMedia('(pointer:coarse)').matches){const b=$('full');b.hidden=false;b.onclick=()=>{SFX.ui();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{b.hidden=true})};document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';resize()})}
 // ---------- touch: one pad for one player, two smaller pads for two ----------
 const PADS=[null,null];
 function mkPad(s,small){const w=document.createElement('div');w.className='set'+(small?' small p'+(s+1):'');const st=document.createElement('div');st.className='stick';st.setAttribute('aria-label','방향 스틱');const kn=document.createElement('div');kn.className='knob';st.append(kn);const bs=document.createElement('div');bs.className='btns'+(small?' sm':'');const P={sm:small,dir:{l:0,r:0,u:0,d:0,g:0}};
